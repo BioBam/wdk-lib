@@ -25,12 +25,14 @@ export class ExpressionTool extends StepConstruct implements IMappable {
       var params = {};
         for (var key in inputs) {
           if (inputs[key] !== undefined && inputs[key] !== null) { // Check if inputs[key] is set
-            if (Array.isArray(inputs[key]) && inputs[key].length > 0 && inputs[key][0] && inputs[key][0].class === 'File') {
-              params[key] = inputs[key].map(function(file) { return file.basename; });
-            } else if (typeof inputs[key] === 'object' && inputs[key].class === 'File') {
-              params[key] = inputs[key].basename;
+            // * Drop empty slots: a file is there or not, and no run.py reads a null
+            var value = Array.isArray(inputs[key]) ? inputs[key].filter(function(item) { return item !== null && item !== undefined; }) : inputs[key];
+            if (Array.isArray(value) && value.length > 0 && value[0].class === 'File') {
+              params[key] = value.map(function(file) { return file.basename; });
+            } else if (typeof value === 'object' && value.class === 'File') {
+              params[key] = value.basename;
             } else {
-              params[key] = inputs[key];
+              params[key] = value;
             }
           }
         }
@@ -57,12 +59,14 @@ export class ExpressionTool extends StepConstruct implements IMappable {
       var params = {};
         for (var key in inputs) {
           if (inputs[key] !== undefined && inputs[key] !== null) { // Check if inputs[key] is set
-            if (Array.isArray(inputs[key]) && inputs[key].length > 0 && inputs[key][0] && inputs[key][0].class === 'File') {
-              params[key] = inputs[key].map(function(file) { return file.basename; });
-            } else if (typeof inputs[key] === 'object' && inputs[key].class === 'File') {
-              params[key] = inputs[key].basename;
+            // * Drop empty slots: a file is there or not, and no run.py reads a null
+            var value = Array.isArray(inputs[key]) ? inputs[key].filter(function(item) { return item !== null && item !== undefined; }) : inputs[key];
+            if (Array.isArray(value) && value.length > 0 && value[0].class === 'File') {
+              params[key] = value.map(function(file) { return file.basename; });
+            } else if (typeof value === 'object' && value.class === 'File') {
+              params[key] = value.basename;
             } else {
-              params[key] = inputs[key].toString();
+              params[key] = value.toString();
             }
           }
         }
@@ -97,17 +101,19 @@ export class ExpressionTool extends StepConstruct implements IMappable {
     allStrings?: boolean,
   ): string {
     const valueExpr = allStrings
-      ? 'inputs[key].toString()'
-      : 'inputs[key]';
+      ? 'value.toString()'
+      : 'value';
 
     return `\${
       var params = {};
       for (var key in inputs) {
         if (inputs[key] !== undefined && inputs[key] !== null) {
-          if (Array.isArray(inputs[key]) && inputs[key].length > 0 && inputs[key][0] && inputs[key][0].class === 'File') {
-            params[key] = inputs[key].map(function(file) { return file.basename; });
-          } else if (typeof inputs[key] === 'object' && inputs[key].class === 'File') {
-            params[key] = inputs[key].basename;
+          // * Drop empty slots: a file is there or not, and no run.py reads a null
+          var value = Array.isArray(inputs[key]) ? inputs[key].filter(function(item) { return item !== null && item !== undefined; }) : inputs[key];
+          if (Array.isArray(value) && value.length > 0 && value[0].class === 'File') {
+            params[key] = value.map(function(file) { return file.basename; });
+          } else if (typeof value === 'object' && value.class === 'File') {
+            params[key] = value.basename;
           } else {
             params[key] = ${valueExpr};
           }

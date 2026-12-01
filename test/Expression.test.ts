@@ -107,6 +107,7 @@ describe('ExpressionTool', () => {
 // An empty array input used to crash every parameters.txt expression with
 // "TypeError: Cannot read property 'class' of undefined" (inputs[key][0].class),
 // e.g. a scatter that produced no files. It must pass through instead.
+// Empty slots (null, allowed by Input.allowNullElements()) are dropped: a file is there or not.
 describe('ExpressionTool parameters.txt with empty arrays', () => {
   const run = (expressionScript: string, inputs: any) => {
     const body = expressionScript.replace(/^\$\{/, '').replace(/\}$/, '');
@@ -116,6 +117,8 @@ describe('ExpressionTool parameters.txt with empty arrays', () => {
     emptyArray: [],
     files: [{ class: 'File', basename: 'a.vcf' }, { class: 'File', basename: 'b.vcf' }],
     nullFirst: [null, { class: 'File', basename: 'c.vcf' }],
+    nullLast: [{ class: 'File', basename: 'd.vcf' }, null],
+    allNull: [null, null],
     single: [{ class: 'File', basename: 'only.vcf' }],
     names: ['chr1', 'chr2'],
     step: 'concat',
@@ -127,7 +130,9 @@ describe('ExpressionTool parameters.txt with empty arrays', () => {
       emptyArray: [],
       files: ['a.vcf', 'b.vcf'],
       single: ['only.vcf'],
-      nullFirst: [null, { class: 'File', basename: 'c.vcf' }],
+      nullFirst: ['c.vcf'],
+      nullLast: ['d.vcf'],
+      allNull: [],
       names: ['chr1', 'chr2'],
       step: 'concat',
     });
@@ -138,6 +143,9 @@ describe('ExpressionTool parameters.txt with empty arrays', () => {
     const params = JSON.parse(out.parameters_file.contents);
     expect(params.emptyArray).toEqual('');
     expect(params.files).toEqual(['a.vcf', 'b.vcf']);
+    expect(params.nullFirst).toEqual(['c.vcf']);
+    expect(params.nullLast).toEqual(['d.vcf']);
+    expect(params.allNull).toEqual('');
     expect(params.names).toEqual('chr1,chr2');
   });
 
@@ -146,6 +154,9 @@ describe('ExpressionTool parameters.txt with empty arrays', () => {
     const params = JSON.parse(out.parameters_file.contents);
     expect(params.emptyArray).toEqual([]);
     expect(params.files).toEqual(['a.vcf', 'b.vcf']);
+    expect(params.nullFirst).toEqual(['c.vcf']);
+    expect(params.nullLast).toEqual(['d.vcf']);
+    expect(params.allNull).toEqual([]);
     expect(params.single).toEqual(['only.vcf']);
     expect(params.names).toEqual(['chr1', 'chr2']);
     expect(params.step).toEqual('concat');
@@ -158,6 +169,9 @@ describe('ExpressionTool parameters.txt with empty arrays', () => {
     const params = JSON.parse(out.parameters_file.contents);
     expect(params.emptyArray).toEqual('');
     expect(params.files).toEqual(['a.vcf', 'b.vcf']);
+    expect(params.nullFirst).toEqual(['c.vcf']);
+    expect(params.nullLast).toEqual(['d.vcf']);
+    expect(params.allNull).toEqual('');
     expect(params.single).toEqual(['only.vcf']);
     expect(params.names).toEqual('chr1,chr2');
     expect(params.step).toEqual('concat');

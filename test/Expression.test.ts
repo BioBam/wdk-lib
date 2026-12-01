@@ -116,6 +116,7 @@ describe('ExpressionTool parameters.txt with empty arrays', () => {
     emptyArray: [],
     files: [{ class: 'File', basename: 'a.vcf' }, { class: 'File', basename: 'b.vcf' }],
     nullFirst: [null, { class: 'File', basename: 'c.vcf' }],
+    single: [{ class: 'File', basename: 'only.vcf' }],
     names: ['chr1', 'chr2'],
     step: 'concat',
   };
@@ -125,6 +126,7 @@ describe('ExpressionTool parameters.txt with empty arrays', () => {
     expect(JSON.parse(out.parameters_file.contents)).toEqual({
       emptyArray: [],
       files: ['a.vcf', 'b.vcf'],
+      single: ['only.vcf'],
       nullFirst: [null, { class: 'File', basename: 'c.vcf' }],
       names: ['chr1', 'chr2'],
       step: 'concat',
@@ -141,6 +143,25 @@ describe('ExpressionTool parameters.txt with empty arrays', () => {
 
   it('makeParametersAndResourcesExpression does not fail on an empty array', () => {
     const out = run(ExpressionTool.makeParametersAndResourcesExpression('return { cores: 3, memory: 100 };', 1, 10), inputs);
-    expect(JSON.parse(out.parameters_file.contents).emptyArray).toEqual([]);
+    const params = JSON.parse(out.parameters_file.contents);
+    expect(params.emptyArray).toEqual([]);
+    expect(params.files).toEqual(['a.vcf', 'b.vcf']);
+    expect(params.single).toEqual(['only.vcf']);
+    expect(params.names).toEqual(['chr1', 'chr2']);
+    expect(params.step).toEqual('concat');
+    expect(out.computed_cores).toEqual(3);
+    expect(out.computed_memory).toEqual(100);
+  });
+
+  it('makeParametersAndResourcesExpression with allStrings stringifies values and keeps File basenames', () => {
+    const out = run(ExpressionTool.makeParametersAndResourcesExpression('return { cores: 3, memory: 100 };', 1, 10, true), inputs);
+    const params = JSON.parse(out.parameters_file.contents);
+    expect(params.emptyArray).toEqual('');
+    expect(params.files).toEqual(['a.vcf', 'b.vcf']);
+    expect(params.single).toEqual(['only.vcf']);
+    expect(params.names).toEqual('chr1,chr2');
+    expect(params.step).toEqual('concat');
+    expect(out.computed_cores).toEqual(3);
+    expect(out.computed_memory).toEqual(100);
   });
 });

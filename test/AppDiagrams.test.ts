@@ -33,8 +33,10 @@ describe('App.synth', () => {
 
     const files = app.synth().workflows[0].files.map(f => path.basename(f));
 
-    expect(files).toEqual(expect.arrayContaining(['rnaseq.w.cwl', 'rnaseq.graph.md', 'rnaseq.graph.dot']));
+    expect(files).toEqual(expect.arrayContaining(['rnaseq.w.cwl', 'rnaseq.graph.md', 'rnaseq.svg']));
     expect(fs.readFileSync(path.join(outdir, 'rnaseq', 'rnaseq.graph.md'), 'utf8')).toContain('```mermaid\nflowchart LR');
+    expect(fs.readFileSync(path.join(outdir, 'rnaseq', 'rnaseq.svg'), 'utf8')).toContain('STAR aligner');
+    expect(fs.readFileSync(path.join(outdir, 'index.html'), 'utf8')).toContain('<title>Workflows</title>');
   });
 
   it('fails on validation errors registered in the tree', () => {

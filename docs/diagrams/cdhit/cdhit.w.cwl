@@ -125,12 +125,14 @@ steps:
               var params = {};
                 for (var key in inputs) {
                   if (inputs[key] !== undefined && inputs[key] !== null) { // Check if inputs[key] is set
-                    if (Array.isArray(inputs[key]) && inputs[key][0].class === 'File') {
-                      params[key] = inputs[key].map(function(file) { return file.basename; });
-                    } else if (typeof inputs[key] === 'object' && inputs[key].class === 'File') {
-                      params[key] = inputs[key].basename;
+                    // * Drop empty slots: a file is there or not, and no run.py reads a null
+                    var value = Array.isArray(inputs[key]) ? inputs[key].filter(function(item) { return item !== null && item !== undefined; }) : inputs[key];
+                    if (Array.isArray(value) && value.length > 0 && value[0].class === 'File') {
+                      params[key] = value.map(function(file) { return file.basename; });
+                    } else if (typeof value === 'object' && value.class === 'File') {
+                      params[key] = value.basename;
                     } else {
-                      params[key] = inputs[key];
+                      params[key] = value;
                     }
                   }
                 }
@@ -187,7 +189,7 @@ steps:
         - class: NetworkAccess
           networkAccess: true
         - class: DockerRequirement
-          dockerPull: 188164850845.dkr.ecr.us-east-1.amazonaws.com/cdhit:latest
+          dockerPull: your-registry.example.com/cdhit:latest
         - class: EnvVarRequirement
           envDef:
             BUCKET_NAME: scloud-test-data
@@ -262,7 +264,7 @@ steps:
             glob: $(inputs.output_report)
       requirements:
         - class: DockerRequirement
-          dockerPull: 188164850845.dkr.ecr.us-east-1.amazonaws.com/omicsbox
+          dockerPull: your-registry.example.com/omicsbox
       cwlVersion: v1.2
       baseCommand:
         - java

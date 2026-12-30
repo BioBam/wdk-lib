@@ -2,6 +2,8 @@ import { IConstruct } from 'constructs';
 import { Output } from './Output';
 import { StepConstruct } from './StepConstruct';
 import { StepClass } from './ToolClass';
+import { buildViewerModel, typeName, ViewerModel } from './viewer/model';
+import { htmlFile, svgFile } from './viewer/page';
 import { Workflow } from './Workflow';
 
 /**
@@ -63,6 +65,29 @@ export interface WorkflowGraphOptions {
   readonly collapseParameters?: boolean;
 }
 
+export interface WorkflowSvgOptions {
+  /**
+   * Draw the content of every sub-workflow and service.
+   *
+   * @default false
+   */
+  readonly expandAll?: boolean;
+
+  /**
+   * Draw the steps from top to bottom instead of left to right.
+   *
+   * @default false
+   */
+  readonly vertical?: boolean;
+
+  /**
+   * Use the dark colors.
+   *
+   * @default false
+   */
+  readonly dark?: boolean;
+}
+
 /**
  * The data flow of a workflow, built from its construct tree.
  *
@@ -72,7 +97,8 @@ export interface WorkflowGraphOptions {
  *
  * @example
  * const graph = WorkflowGraph.of(myWorkflow);
- * fs.writeFileSync('workflow.mmd', graph.toMermaid());
+ * fs.writeFileSync('workflow.html', graph.toHtml()); // interactive page
+ * fs.writeFileSync('workflow.svg', graph.toSvg()); // picture for a document
  */
 export class WorkflowGraph {
 
@@ -80,14 +106,28 @@ export class WorkflowGraph {
     return new WorkflowGraph(workflow, options ?? {});
   }
 
+  /**
+   * One interactive page to explore several workflows. The page is a single
+   * file that works offline.
+   *
+   * @param title Shown at the top of the page.
+   * @param graphs The workflows to include.
+   */
+  public static page(title: string, graphs: WorkflowGraph[]): string {
+    return htmlFile(graphs.map(graph => graph.model), title);
+  }
+
   private readonly _nodes: GraphNode[] = [];
   private readonly _edges: GraphEdge[] = [];
   /** The graph node each Input and Output construct belongs to. */
   private readonly ports = new Map<IConstruct, GraphNode>();
   private readonly rootPath: string;
+  private readonly model: ViewerModel;
 
   private constructor(private readonly root: Workflow, private readonly options: WorkflowGraphOptions) {
     this.rootPath = root.path;
+    // Generates the CWL first: some links are only made at that point.
+    this.model = buildViewerModel(root);
     this.addWorkflow(root, undefined);
     this.addEdges();
   }
@@ -98,6 +138,22 @@ export class WorkflowGraph {
 
   public get edges(): GraphEdge[] {
     return this._edges;
+  }
+
+  /**
+   * An interactive page: open and close sub-workflows, search, follow the data
+   * and read how each step runs, down to the generated CWL. It is a single file
+   * that works offline.
+   */
+  public toHtml(): string {
+    return htmlFile([this.model], this.model.label);
+  }
+
+  /**
+   * The same diagram as a picture, for a README or a manual. Needs no other program.
+   */
+  public toSvg(options?: WorkflowSvgOptions): string {
+    return svgFile(this.model, options ?? {});
   }
 
   /**
@@ -278,29 +334,6 @@ export class WorkflowGraph {
       this._edges.push({ source: source.id, target: target.id, label: labels.length > 0 ? labels.join(', ') : undefined });
     }
   }
-}
-
-/**
- * Short, human-readable form of a CWL type, e.g. `File[]` or `string | int`.
- */
-function typeName(type: any): string {
-  if (typeof type === 'string') {
-    return type;
-  }
-  if (Array.isArray(type)) {
-    const names = type.filter(t => t !== 'null').map(typeName);
-    return names.join(' | ') + (names.length < type.length ? '?' : '');
-  }
-  if (type?.items !== undefined) {
-    return `${typeName(type.items)}[]`;
-  }
-  if (type?.symbols !== undefined) {
-    return 'enum';
-  }
-  if (type?.fields !== undefined) {
-    return 'record';
-  }
-  return String(type?.type ?? 'any');
 }
 
 function details(node: GraphNode): string[] {

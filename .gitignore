@@ -51,4 +51,5 @@ tsconfig.json
 !/API.md
 !/API_JAVA.md
 .DS_Store
+/docs/diagrams/index.html
 !/.projenrc.ts

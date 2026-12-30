@@ -1,20 +1,27 @@
 {
+  "version": "1.0",
   "outdir": "docs/diagrams",
   "workflows": [
     {
       "id": "rnaseq",
       "files": [
+        "docs/diagrams/rnaseq/alignment.w.cwl",
+        "docs/diagrams/rnaseq/featureCounts.clt.cwl",
+        "docs/diagrams/rnaseq/output-subdirs.et.cwl",
         "docs/diagrams/rnaseq/rnaseq.w.cwl",
         "docs/diagrams/rnaseq/rnaseq.graph.md",
-        "docs/diagrams/rnaseq/rnaseq.graph.dot"
+        "docs/diagrams/rnaseq/rnaseq.svg"
       ]
     },
     {
       "id": "cdhit",
       "files": [
+        "docs/diagrams/cdhit/cdhit-service-parameters.et.cwl",
+        "docs/diagrams/cdhit/cdhit-service.clt.cwl",
+        "docs/diagrams/cdhit/cdhit-post.clt.cwl",
         "docs/diagrams/cdhit/cdhit.w.cwl",
         "docs/diagrams/cdhit/cdhit.graph.md",
-        "docs/diagrams/cdhit/cdhit.graph.dot"
+        "docs/diagrams/cdhit/cdhit.svg"
       ]
     }
   ]

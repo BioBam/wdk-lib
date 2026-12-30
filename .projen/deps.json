@@ -103,6 +103,10 @@
       "type": "bundled"
     },
     {
+      "name": "elkjs",
+      "type": "bundled"
+    },
+    {
       "name": "js-yaml",
       "type": "bundled"
     },
@@ -112,6 +116,11 @@
     },
     {
       "name": "cwl-ts-auto",
+      "type": "runtime"
+    },
+    {
+      "name": "elkjs",
+      "version": "0.12.2",
       "type": "runtime"
     },
     {

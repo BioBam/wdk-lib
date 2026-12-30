@@ -14,7 +14,8 @@ export interface AppProps {
   readonly defaultRegistry?: string;
   readonly defaultResources?: RequirementProps;
   /**
-   * Also write a Mermaid and a Graphviz diagram of each workflow.
+   * Also write `index.html`, a page to explore all the workflows of the app, and
+   * for each workflow a picture (`<id>.svg`) and a Mermaid diagram (`<id>.graph.md`).
    *
    * @default false
    */
@@ -69,6 +70,7 @@ export class App extends Construct {
     }
 
     const manifest: WorkflowManifestEntry[] = [];
+    const graphs: WorkflowGraph[] = [];
 
     for (const workflow of workflows) {
       const workflowDir = path.join(this._outdir, workflow.id);
@@ -87,11 +89,16 @@ export class App extends Construct {
         const graph = WorkflowGraph.of(workflow);
         const markdownFile = path.join(workflowDir, `${workflow.id}.graph.md`);
         fs.writeFileSync(markdownFile, `# ${workflow.id}\n\n\`\`\`mermaid\n${graph.toMermaid()}\`\`\`\n`, 'utf8');
-        const dotFile = path.join(workflowDir, `${workflow.id}.graph.dot`);
-        fs.writeFileSync(dotFile, graph.toDot(), 'utf8');
-        files.push(markdownFile, dotFile);
+        const svgFile = path.join(workflowDir, `${workflow.id}.svg`);
+        fs.writeFileSync(svgFile, graph.toSvg(), 'utf8');
+        graphs.push(graph);
+        files.push(markdownFile, svgFile);
       }
       manifest.push({ id: workflow.id, files });
+    }
+
+    if (this._diagrams) {
+      fs.writeFileSync(path.join(this._outdir, 'index.html'), WorkflowGraph.page('Workflows', graphs), 'utf8');
     }
 
     const result: SynthManifest = {

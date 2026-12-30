@@ -1336,6 +1336,7 @@ Configuration properties for the service.
 | <code><a href="#wdk-lib.CloudService.hasSteps">hasSteps</a></code> | Whether the step has sub steps like in case of a workflow step. |
 | <code><a href="#wdk-lib.CloudService.serialize">serialize</a></code> | Serialize the step to a directory. |
 | <code><a href="#wdk-lib.CloudService.addStep">addStep</a></code> | *No description.* |
+| <code><a href="#wdk-lib.CloudService.checkLinks">checkLinks</a></code> | Compares both ends of every connection, in the sub-workflows as well. |
 | <code><a href="#wdk-lib.CloudService.toMap">toMap</a></code> | Convert the object to a map representation following the CWL specification. |
 
 ---
@@ -1433,6 +1434,18 @@ public addStep(step: IStep): void
 - *Type:* <a href="#wdk-lib.IStep">IStep</a>
 
 ---
+
+##### `checkLinks` <a name="checkLinks" id="wdk-lib.CloudService.checkLinks"></a>
+
+```typescript
+public checkLinks(): string[]
+```
+
+Compares both ends of every connection, in the sub-workflows as well.
+
+It finds inputs without a value, a list where one file is expected (or the
+other way round), values that may be missing, and files that should come
+with another one. Nothing is checked unless this is called.
 
 ##### `toMap` <a name="toMap" id="wdk-lib.CloudService.toMap"></a>
 
@@ -2383,6 +2396,538 @@ set or update the id of this construct
 The construct tree id (`node.id`, and so `path`) is immutable in the AWS
 Constructs library, so the new id only changes the wdk id: the one used in
 the generated CWL and when looking up children by id.
+
+---
+
+
+### CwlStep <a name="CwlStep" id="wdk-lib.CwlStep"></a>
+
+- *Implements:* <a href="#wdk-lib.IMappable">IMappable</a>
+
+A tool or workflow that was written in CWL, used as a step of a WDK workflow.
+
+The CWL goes into the exported workflow as it is: the WDK has no classes for
+everything a CWL file can say, so nothing is translated. Only its inputs and
+outputs become WDK objects, and those link like any others. The one thing
+that is left out is the `format` of inputs, because the files of WDK steps
+do not state a format and would be refused.
+
+The file has to be complete, without references to other files. For a public
+CWL, `node scripts/import-cwl.js <address> <file>` makes such a copy, which
+is then kept with the code of the workflow.
+
+*Example*
+
+```typescript
+const index = CwlStep.fromFile(workflow, 'index', 'imported/samtools_index.cwl');
+index.input('bam_sorted').linkTo(align.bam);
+report.bam.linkTo(index.output('bam_sorted_indexed'));
+```
+
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#wdk-lib.CwlStep.toString">toString</a></code> | Returns a string representation of this construct. |
+| <code><a href="#wdk-lib.CwlStep.addMetadata">addMetadata</a></code> | Add metadata to this construct. |
+| <code><a href="#wdk-lib.CwlStep.findNodesWithMetadata">findNodesWithMetadata</a></code> | Traverses the construct tree and returns an array of nodes that have the given metadata key-value pair. |
+| <code><a href="#wdk-lib.CwlStep.hasSteps">hasSteps</a></code> | An imported workflow is one step: its own steps are not WDK objects. |
+| <code><a href="#wdk-lib.CwlStep.serialize">serialize</a></code> | Serialize the step to a directory. |
+| <code><a href="#wdk-lib.CwlStep.input">input</a></code> | The input with this name in the CWL. |
+| <code><a href="#wdk-lib.CwlStep.output">output</a></code> | The output with this name in the CWL. |
+| <code><a href="#wdk-lib.CwlStep.toMap">toMap</a></code> | Convert the object to a map representation following the CWL specification. |
+
+---
+
+##### `toString` <a name="toString" id="wdk-lib.CwlStep.toString"></a>
+
+```typescript
+public toString(): string
+```
+
+Returns a string representation of this construct.
+
+##### `addMetadata` <a name="addMetadata" id="wdk-lib.CwlStep.addMetadata"></a>
+
+```typescript
+public addMetadata(key: string, value: any): void
+```
+
+Add metadata to this construct.
+
+###### `key`<sup>Required</sup> <a name="key" id="wdk-lib.CwlStep.addMetadata.parameter.key"></a>
+
+- *Type:* string
+
+The key of the metadata.
+
+---
+
+###### `value`<sup>Required</sup> <a name="value" id="wdk-lib.CwlStep.addMetadata.parameter.value"></a>
+
+- *Type:* any
+
+The value of the metadata.
+
+---
+
+##### `findNodesWithMetadata` <a name="findNodesWithMetadata" id="wdk-lib.CwlStep.findNodesWithMetadata"></a>
+
+```typescript
+public findNodesWithMetadata(key: string, value?: any): Construct[]
+```
+
+Traverses the construct tree and returns an array of nodes that have the given metadata key-value pair.
+
+If value is not provided, returns all constructs that have the specified metadata key.
+
+###### `key`<sup>Required</sup> <a name="key" id="wdk-lib.CwlStep.findNodesWithMetadata.parameter.key"></a>
+
+- *Type:* string
+
+The metadata key to match.
+
+---
+
+###### `value`<sup>Optional</sup> <a name="value" id="wdk-lib.CwlStep.findNodesWithMetadata.parameter.value"></a>
+
+- *Type:* any
+
+The metadata value to match (optional).
+
+---
+
+##### `hasSteps` <a name="hasSteps" id="wdk-lib.CwlStep.hasSteps"></a>
+
+```typescript
+public hasSteps(): boolean
+```
+
+An imported workflow is one step: its own steps are not WDK objects.
+
+##### `serialize` <a name="serialize" id="wdk-lib.CwlStep.serialize"></a>
+
+```typescript
+public serialize(dirPath: string): SynthFiles
+```
+
+Serialize the step to a directory.
+
+If the step has substeps, they will be serialized recursively.
+
+###### `dirPath`<sup>Required</sup> <a name="dirPath" id="wdk-lib.CwlStep.serialize.parameter.dirPath"></a>
+
+- *Type:* string
+
+---
+
+##### `input` <a name="input" id="wdk-lib.CwlStep.input"></a>
+
+```typescript
+public input(id: string): Input
+```
+
+The input with this name in the CWL.
+
+###### `id`<sup>Required</sup> <a name="id" id="wdk-lib.CwlStep.input.parameter.id"></a>
+
+- *Type:* string
+
+---
+
+##### `output` <a name="output" id="wdk-lib.CwlStep.output"></a>
+
+```typescript
+public output(id: string): Output
+```
+
+The output with this name in the CWL.
+
+###### `id`<sup>Required</sup> <a name="id" id="wdk-lib.CwlStep.output.parameter.id"></a>
+
+- *Type:* string
+
+---
+
+##### `toMap` <a name="toMap" id="wdk-lib.CwlStep.toMap"></a>
+
+```typescript
+public toMap(): {[ key: string ]: any}
+```
+
+Convert the object to a map representation following the CWL specification.
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#wdk-lib.CwlStep.isConstruct">isConstruct</a></code> | Checks if `x` is a construct. |
+| <code><a href="#wdk-lib.CwlStep.fromFile">fromFile</a></code> | Use the CWL in a file, in YAML or JSON. |
+| <code><a href="#wdk-lib.CwlStep.fromMap">fromMap</a></code> | Use a CWL document that is already read. |
+
+---
+
+##### `isConstruct` <a name="isConstruct" id="wdk-lib.CwlStep.isConstruct"></a>
+
+```typescript
+import { CwlStep } from 'wdk-lib'
+
+CwlStep.isConstruct(x: any)
+```
+
+Checks if `x` is a construct.
+
+Use this method instead of `instanceof` to properly detect `Construct`
+instances, even when the construct library is symlinked.
+
+Explanation: in JavaScript, multiple copies of the `constructs` library on
+disk are seen as independent, completely different libraries. As a
+consequence, the class `Construct` in each copy of the `constructs` library
+is seen as a different class, and an instance of one class will not test as
+`instanceof` the other class. `npm install` will not create installations
+like this, but users may manually symlink construct libraries together or
+use a monorepo tool: in those cases, multiple copies of the `constructs`
+library can be accidentally installed, and `instanceof` will behave
+unpredictably. It is safest to avoid using `instanceof`, and using
+this type-testing method instead.
+
+###### `x`<sup>Required</sup> <a name="x" id="wdk-lib.CwlStep.isConstruct.parameter.x"></a>
+
+- *Type:* any
+
+Any object.
+
+---
+
+##### `fromFile` <a name="fromFile" id="wdk-lib.CwlStep.fromFile"></a>
+
+```typescript
+import { CwlStep } from 'wdk-lib'
+
+CwlStep.fromFile(scope: Workflow, id: string, path: string, props?: CwlStepProps)
+```
+
+Use the CWL in a file, in YAML or JSON.
+
+###### `scope`<sup>Required</sup> <a name="scope" id="wdk-lib.CwlStep.fromFile.parameter.scope"></a>
+
+- *Type:* <a href="#wdk-lib.Workflow">Workflow</a>
+
+---
+
+###### `id`<sup>Required</sup> <a name="id" id="wdk-lib.CwlStep.fromFile.parameter.id"></a>
+
+- *Type:* string
+
+---
+
+###### `path`<sup>Required</sup> <a name="path" id="wdk-lib.CwlStep.fromFile.parameter.path"></a>
+
+- *Type:* string
+
+---
+
+###### `props`<sup>Optional</sup> <a name="props" id="wdk-lib.CwlStep.fromFile.parameter.props"></a>
+
+- *Type:* <a href="#wdk-lib.CwlStepProps">CwlStepProps</a>
+
+---
+
+##### `fromMap` <a name="fromMap" id="wdk-lib.CwlStep.fromMap"></a>
+
+```typescript
+import { CwlStep } from 'wdk-lib'
+
+CwlStep.fromMap(scope: Workflow, id: string, document: {[ key: string ]: any}, props?: CwlStepProps)
+```
+
+Use a CWL document that is already read.
+
+###### `scope`<sup>Required</sup> <a name="scope" id="wdk-lib.CwlStep.fromMap.parameter.scope"></a>
+
+- *Type:* <a href="#wdk-lib.Workflow">Workflow</a>
+
+---
+
+###### `id`<sup>Required</sup> <a name="id" id="wdk-lib.CwlStep.fromMap.parameter.id"></a>
+
+- *Type:* string
+
+---
+
+###### `document`<sup>Required</sup> <a name="document" id="wdk-lib.CwlStep.fromMap.parameter.document"></a>
+
+- *Type:* {[ key: string ]: any}
+
+---
+
+###### `props`<sup>Optional</sup> <a name="props" id="wdk-lib.CwlStep.fromMap.parameter.props"></a>
+
+- *Type:* <a href="#wdk-lib.CwlStepProps">CwlStepProps</a>
+
+---
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#wdk-lib.CwlStep.property.node">node</a></code> | <code>constructs.Node</code> | The tree node. |
+| <code><a href="#wdk-lib.CwlStep.property.children">children</a></code> | <code><a href="#wdk-lib.Construct">Construct</a>[]</code> | Get all direct children of this construct. |
+| <code><a href="#wdk-lib.CwlStep.property.metadata">metadata</a></code> | <code>{[ key: string ]: any}</code> | Get metadata for this construct. |
+| <code><a href="#wdk-lib.CwlStep.property.path">path</a></code> | <code>string</code> | Get the path of this construct in the tree. |
+| <code><a href="#wdk-lib.CwlStep.property.root">root</a></code> | <code><a href="#wdk-lib.Construct">Construct</a></code> | Get the root of the construct tree. |
+| <code><a href="#wdk-lib.CwlStep.property.uniqueId">uniqueId</a></code> | <code>string</code> | Get the unique address of this construct. |
+| <code><a href="#wdk-lib.CwlStep.property.scope">scope</a></code> | <code><a href="#wdk-lib.Construct">Construct</a></code> | The scope in which this construct is defined. |
+| <code><a href="#wdk-lib.CwlStep.property.id">id</a></code> | <code>string</code> | Explicitly declare id getter/setter to satisfy interface requirements for JSII. |
+| <code><a href="#wdk-lib.CwlStep.property.inputs">inputs</a></code> | <code><a href="#wdk-lib.Input">Input</a>[]</code> | All inputs of the step. |
+| <code><a href="#wdk-lib.CwlStep.property.linkedInputs">linkedInputs</a></code> | <code><a href="#wdk-lib.Input">Input</a>[]</code> | Inputs of the step that are actually being used (linked) in parent workflow. |
+| <code><a href="#wdk-lib.CwlStep.property.linkedOutputs">linkedOutputs</a></code> | <code><a href="#wdk-lib.Output">Output</a>[]</code> | Outputs of the step that are actually being used (linked) in parent workflow. |
+| <code><a href="#wdk-lib.CwlStep.property.outputs">outputs</a></code> | <code><a href="#wdk-lib.Output">Output</a>[]</code> | All outputs of the step. |
+| <code><a href="#wdk-lib.CwlStep.property.steps">steps</a></code> | <code><a href="#wdk-lib.IStep">IStep</a>[]</code> | All steps nested within this step. |
+| <code><a href="#wdk-lib.CwlStep.property.conditional">conditional</a></code> | <code><a href="#wdk-lib.Conditional">Conditional</a></code> | Get the conditional object if the step is a scatter step. |
+| <code><a href="#wdk-lib.CwlStep.property.label">label</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#wdk-lib.CwlStep.property.scatter">scatter</a></code> | <code><a href="#wdk-lib.Scatter">Scatter</a></code> | Get the scatter object if the step is a scatter step. |
+| <code><a href="#wdk-lib.CwlStep.property.stepInputsValueFrom">stepInputsValueFrom</a></code> | <code><a href="#wdk-lib.StepInputsValue">StepInputsValue</a></code> | Get the stepValueFrom object if the step is a stepValueFrom step. |
+| <code><a href="#wdk-lib.CwlStep.property.config">config</a></code> | <code><a href="#wdk-lib.ToolConfig">ToolConfig</a></code> | *No description.* |
+| <code><a href="#wdk-lib.CwlStep.property.fileName">fileName</a></code> | <code>string</code> | The name of the step file. |
+| <code><a href="#wdk-lib.CwlStep.property.stepClass">stepClass</a></code> | <code><a href="#wdk-lib.StepClass">StepClass</a></code> | *No description.* |
+
+---
+
+##### `node`<sup>Required</sup> <a name="node" id="wdk-lib.CwlStep.property.node"></a>
+
+```typescript
+public readonly node: Node;
+```
+
+- *Type:* constructs.Node
+
+The tree node.
+
+---
+
+##### `children`<sup>Required</sup> <a name="children" id="wdk-lib.CwlStep.property.children"></a>
+
+```typescript
+public readonly children: Construct[];
+```
+
+- *Type:* <a href="#wdk-lib.Construct">Construct</a>[]
+
+Get all direct children of this construct.
+
+---
+
+##### `metadata`<sup>Required</sup> <a name="metadata" id="wdk-lib.CwlStep.property.metadata"></a>
+
+```typescript
+public readonly metadata: {[ key: string ]: any};
+```
+
+- *Type:* {[ key: string ]: any}
+
+Get metadata for this construct.
+
+---
+
+##### `path`<sup>Required</sup> <a name="path" id="wdk-lib.CwlStep.property.path"></a>
+
+```typescript
+public readonly path: string;
+```
+
+- *Type:* string
+
+Get the path of this construct in the tree.
+
+---
+
+##### `root`<sup>Required</sup> <a name="root" id="wdk-lib.CwlStep.property.root"></a>
+
+```typescript
+public readonly root: Construct;
+```
+
+- *Type:* <a href="#wdk-lib.Construct">Construct</a>
+
+Get the root of the construct tree.
+
+---
+
+##### `uniqueId`<sup>Required</sup> <a name="uniqueId" id="wdk-lib.CwlStep.property.uniqueId"></a>
+
+```typescript
+public readonly uniqueId: string;
+```
+
+- *Type:* string
+
+Get the unique address of this construct.
+
+---
+
+##### `scope`<sup>Optional</sup> <a name="scope" id="wdk-lib.CwlStep.property.scope"></a>
+
+```typescript
+public readonly scope: Construct;
+```
+
+- *Type:* <a href="#wdk-lib.Construct">Construct</a>
+
+The scope in which this construct is defined.
+
+---
+
+##### `id`<sup>Required</sup> <a name="id" id="wdk-lib.CwlStep.property.id"></a>
+
+```typescript
+public readonly id: string;
+```
+
+- *Type:* string
+
+Explicitly declare id getter/setter to satisfy interface requirements for JSII.
+
+---
+
+##### `inputs`<sup>Required</sup> <a name="inputs" id="wdk-lib.CwlStep.property.inputs"></a>
+
+```typescript
+public readonly inputs: Input[];
+```
+
+- *Type:* <a href="#wdk-lib.Input">Input</a>[]
+
+All inputs of the step.
+
+---
+
+##### `linkedInputs`<sup>Required</sup> <a name="linkedInputs" id="wdk-lib.CwlStep.property.linkedInputs"></a>
+
+```typescript
+public readonly linkedInputs: Input[];
+```
+
+- *Type:* <a href="#wdk-lib.Input">Input</a>[]
+
+Inputs of the step that are actually being used (linked) in parent workflow.
+
+---
+
+##### `linkedOutputs`<sup>Required</sup> <a name="linkedOutputs" id="wdk-lib.CwlStep.property.linkedOutputs"></a>
+
+```typescript
+public readonly linkedOutputs: Output[];
+```
+
+- *Type:* <a href="#wdk-lib.Output">Output</a>[]
+
+Outputs of the step that are actually being used (linked) in parent workflow.
+
+---
+
+##### `outputs`<sup>Required</sup> <a name="outputs" id="wdk-lib.CwlStep.property.outputs"></a>
+
+```typescript
+public readonly outputs: Output[];
+```
+
+- *Type:* <a href="#wdk-lib.Output">Output</a>[]
+
+All outputs of the step.
+
+---
+
+##### `steps`<sup>Required</sup> <a name="steps" id="wdk-lib.CwlStep.property.steps"></a>
+
+```typescript
+public readonly steps: IStep[];
+```
+
+- *Type:* <a href="#wdk-lib.IStep">IStep</a>[]
+
+All steps nested within this step.
+
+---
+
+##### `conditional`<sup>Optional</sup> <a name="conditional" id="wdk-lib.CwlStep.property.conditional"></a>
+
+```typescript
+public readonly conditional: Conditional;
+```
+
+- *Type:* <a href="#wdk-lib.Conditional">Conditional</a>
+
+Get the conditional object if the step is a scatter step.
+
+---
+
+##### `label`<sup>Optional</sup> <a name="label" id="wdk-lib.CwlStep.property.label"></a>
+
+```typescript
+public readonly label: string;
+```
+
+- *Type:* string
+
+---
+
+##### `scatter`<sup>Optional</sup> <a name="scatter" id="wdk-lib.CwlStep.property.scatter"></a>
+
+```typescript
+public readonly scatter: Scatter;
+```
+
+- *Type:* <a href="#wdk-lib.Scatter">Scatter</a>
+
+Get the scatter object if the step is a scatter step.
+
+---
+
+##### `stepInputsValueFrom`<sup>Optional</sup> <a name="stepInputsValueFrom" id="wdk-lib.CwlStep.property.stepInputsValueFrom"></a>
+
+```typescript
+public readonly stepInputsValueFrom: StepInputsValue;
+```
+
+- *Type:* <a href="#wdk-lib.StepInputsValue">StepInputsValue</a>
+
+Get the stepValueFrom object if the step is a stepValueFrom step.
+
+---
+
+##### `config`<sup>Required</sup> <a name="config" id="wdk-lib.CwlStep.property.config"></a>
+
+```typescript
+public readonly config: ToolConfig;
+```
+
+- *Type:* <a href="#wdk-lib.ToolConfig">ToolConfig</a>
+
+---
+
+##### `fileName`<sup>Required</sup> <a name="fileName" id="wdk-lib.CwlStep.property.fileName"></a>
+
+```typescript
+public readonly fileName: string;
+```
+
+- *Type:* string
+
+The name of the step file.
+
+It defaults to the `step id` + '.cwl'. It can be set using the metadata.fileName property.
+
+---
+
+##### `stepClass`<sup>Required</sup> <a name="stepClass" id="wdk-lib.CwlStep.property.stepClass"></a>
+
+```typescript
+public readonly stepClass: StepClass;
+```
+
+- *Type:* <a href="#wdk-lib.StepClass">StepClass</a>
 
 ---
 
@@ -8948,6 +9493,7 @@ Explicitly declare id getter/setter to satisfy interface requirements for JSII.
 | <code><a href="#wdk-lib.Workflow.hasSteps">hasSteps</a></code> | Whether the step has sub steps like in case of a workflow step. |
 | <code><a href="#wdk-lib.Workflow.serialize">serialize</a></code> | Serialize the step to a directory. |
 | <code><a href="#wdk-lib.Workflow.addStep">addStep</a></code> | *No description.* |
+| <code><a href="#wdk-lib.Workflow.checkLinks">checkLinks</a></code> | Compares both ends of every connection, in the sub-workflows as well. |
 | <code><a href="#wdk-lib.Workflow.toMap">toMap</a></code> | Convert the object to a map representation following the CWL specification. |
 
 ---
@@ -9045,6 +9591,18 @@ public addStep(step: IStep): void
 - *Type:* <a href="#wdk-lib.IStep">IStep</a>
 
 ---
+
+##### `checkLinks` <a name="checkLinks" id="wdk-lib.Workflow.checkLinks"></a>
+
+```typescript
+public checkLinks(): string[]
+```
+
+Compares both ends of every connection, in the sub-workflows as well.
+
+It finds inputs without a value, a list where one file is expected (or the
+other way round), values that may be missing, and files that should come
+with another one. Nothing is checked unless this is called.
 
 ##### `toMap` <a name="toMap" id="wdk-lib.Workflow.toMap"></a>
 
@@ -9547,6 +10105,40 @@ public readonly cudaDeviceCountMin: string | number;
 Minimum number of GPU devices to request.
 
 Defaults to {@link DEFAULT_CUDA_DEVICE_COUNT_MIN} when omitted.
+
+---
+
+### CwlStepProps <a name="CwlStepProps" id="wdk-lib.CwlStepProps"></a>
+
+#### Initializer <a name="Initializer" id="wdk-lib.CwlStepProps.Initializer"></a>
+
+```typescript
+import { CwlStepProps } from 'wdk-lib'
+
+const cwlStepProps: CwlStepProps = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#wdk-lib.CwlStepProps.property.step">step</a></code> | <code>string</code> | Take only this step of the imported workflow. Steps inside sub-workflows are written with a slash, for example `prepare/index`. |
+
+---
+
+##### `step`<sup>Optional</sup> <a name="step" id="wdk-lib.CwlStepProps.property.step"></a>
+
+```typescript
+public readonly step: string;
+```
+
+- *Type:* string
+
+Take only this step of the imported workflow. Steps inside sub-workflows are written with a slash, for example `prepare/index`.
+
+What the workflow says about the step (its links, `scatter`, `when` and
+`valueFrom`) stays behind. The requirements that the step gets from the
+workflow come along.
 
 ---
 
@@ -13351,7 +13943,7 @@ Access the identified of this construct.
 
 ### IMappable <a name="IMappable" id="wdk-lib.IMappable"></a>
 
-- *Implemented By:* <a href="#wdk-lib.BashTool">BashTool</a>, <a href="#wdk-lib.CheckFileNameTool">CheckFileNameTool</a>, <a href="#wdk-lib.CloudService">CloudService</a>, <a href="#wdk-lib.ExpressionTool">ExpressionTool</a>, <a href="#wdk-lib.FirstOrNullExpressionTool">FirstOrNullExpressionTool</a>, <a href="#wdk-lib.InputReference">InputReference</a>, <a href="#wdk-lib.Output">Output</a>, <a href="#wdk-lib.OutputReference">OutputReference</a>, <a href="#wdk-lib.RenameExpressionTool">RenameExpressionTool</a>, <a href="#wdk-lib.Tool">Tool</a>, <a href="#wdk-lib.ToolOutputs">ToolOutputs</a>, <a href="#wdk-lib.Workflow">Workflow</a>, <a href="#wdk-lib.WorkflowValues">WorkflowValues</a>, <a href="#wdk-lib.IMappable">IMappable</a>
+- *Implemented By:* <a href="#wdk-lib.BashTool">BashTool</a>, <a href="#wdk-lib.CheckFileNameTool">CheckFileNameTool</a>, <a href="#wdk-lib.CloudService">CloudService</a>, <a href="#wdk-lib.CwlStep">CwlStep</a>, <a href="#wdk-lib.ExpressionTool">ExpressionTool</a>, <a href="#wdk-lib.FirstOrNullExpressionTool">FirstOrNullExpressionTool</a>, <a href="#wdk-lib.InputReference">InputReference</a>, <a href="#wdk-lib.Output">Output</a>, <a href="#wdk-lib.OutputReference">OutputReference</a>, <a href="#wdk-lib.RenameExpressionTool">RenameExpressionTool</a>, <a href="#wdk-lib.Tool">Tool</a>, <a href="#wdk-lib.ToolOutputs">ToolOutputs</a>, <a href="#wdk-lib.Workflow">Workflow</a>, <a href="#wdk-lib.WorkflowValues">WorkflowValues</a>, <a href="#wdk-lib.IMappable">IMappable</a>
 
 #### Methods <a name="Methods" id="Methods"></a>
 
@@ -13430,7 +14022,7 @@ public readonly outFilePropId: string;
 
 ### IStep <a name="IStep" id="wdk-lib.IStep"></a>
 
-- *Implemented By:* <a href="#wdk-lib.BashTool">BashTool</a>, <a href="#wdk-lib.CheckFileNameTool">CheckFileNameTool</a>, <a href="#wdk-lib.CloudService">CloudService</a>, <a href="#wdk-lib.ExpressionTool">ExpressionTool</a>, <a href="#wdk-lib.FirstOrNullExpressionTool">FirstOrNullExpressionTool</a>, <a href="#wdk-lib.RenameExpressionTool">RenameExpressionTool</a>, <a href="#wdk-lib.StepConstruct">StepConstruct</a>, <a href="#wdk-lib.Tool">Tool</a>, <a href="#wdk-lib.Workflow">Workflow</a>, <a href="#wdk-lib.IStep">IStep</a>
+- *Implemented By:* <a href="#wdk-lib.BashTool">BashTool</a>, <a href="#wdk-lib.CheckFileNameTool">CheckFileNameTool</a>, <a href="#wdk-lib.CloudService">CloudService</a>, <a href="#wdk-lib.CwlStep">CwlStep</a>, <a href="#wdk-lib.ExpressionTool">ExpressionTool</a>, <a href="#wdk-lib.FirstOrNullExpressionTool">FirstOrNullExpressionTool</a>, <a href="#wdk-lib.RenameExpressionTool">RenameExpressionTool</a>, <a href="#wdk-lib.StepConstruct">StepConstruct</a>, <a href="#wdk-lib.Tool">Tool</a>, <a href="#wdk-lib.Workflow">Workflow</a>, <a href="#wdk-lib.IStep">IStep</a>
 
 Represents a step in a workflow.
 

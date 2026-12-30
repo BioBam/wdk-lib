@@ -1,6 +1,14 @@
 import type { createMetro } from './metro';
 import type { ViewerModel, ViewerNode } from './model';
 
+/** How a step went in one run of the workflow. */
+export interface StepRun {
+  /** `unknown` when a run left no trace of the step. */
+  state: 'done' | 'failed' | 'running' | 'waiting' | 'skipped' | 'unknown';
+  /** Written under the name of the station, e.g. how long it took. */
+  note?: string;
+}
+
 /** What the diagram currently shows. */
 export interface ViewState {
   /** Ids of the sub-workflows drawn open. */
@@ -15,6 +23,8 @@ export interface ViewState {
   metro: boolean;
   /** On the metro map, also draw direct links between stations that a line already joins. */
   shortcuts: boolean;
+  /** Show one run of the workflow on the metro map: how each step went, by its id. */
+  run?: { [id: string]: StepRun };
 }
 
 /** What one connection of the diagram stands for. */
@@ -69,12 +79,17 @@ export interface Renderer {
  *
  * The page embeds this function through its source text, so it must not refer
  * to anything outside its own body.
+ *
+ * @param ElkWorker places the cards; without it only metro maps can be drawn
  */
 export function createRenderer(ElkWorker: any, metroMap: typeof createMetro): Renderer {
-  const worker = new ElkWorker();
+  const worker = ElkWorker ? new ElkWorker() : {};
   let reply: any;
   worker.onmessage = (event: any) => { reply = event.data; };
   const elk = (message: any) => {
+    if (!ElkWorker) {
+      throw new Error('Cards need the ELK layout engine; only metro maps can be drawn without it.');
+    }
     reply = undefined;
     // Straight to the dispatcher: `postMessage` would answer asynchronously.
     worker.dispatcher.saveDispatch({ data: message });
@@ -83,7 +98,9 @@ export function createRenderer(ElkWorker: any, metroMap: typeof createMetro): Re
     }
     return reply?.data;
   };
-  elk({ id: 0, cmd: 'register', algorithms: ['layered'] });
+  if (ElkWorker) {
+    elk({ id: 0, cmd: 'register', algorithms: ['layered'] });
+  }
 
   // 24x24 line icons.
   const icons: { [name: string]: string } = {
@@ -142,6 +159,21 @@ export function createRenderer(ElkWorker: any, metroMap: typeof createMetro): Re
 .wdk .station.workflow .main{stroke:#7d3fe6;stroke-width:3}
 .wdk .station.maybe .main{stroke-dasharray:3.5 2.5}
 .wdk .station .ring{fill:var(--card);stroke:var(--ink-2);stroke-width:1.2}
+.wdk .station.run .main{stroke-dasharray:none;stroke:var(--ink)}
+.wdk .station.workflow.run .main{stroke:#7d3fe6}
+.wdk .station.run .ring{fill:var(--card)}
+.wdk .station.done .main{fill:#2da44e}
+.wdk .station.failed .main{fill:#d1242f}
+.wdk .station.running .main{fill:#0a7bd1}
+.wdk .station.running .main{animation:wdk-pulse 1.4s ease-in-out infinite}
+.wdk .station.failed .sub{fill:#d1242f;font-weight:600}
+.wdk .station.waiting .main,.wdk .station.skipped .main,.wdk .station.unknown .main{stroke:var(--edge);stroke-width:1.6}
+.wdk .station.skipped .main{stroke-dasharray:3.5 2.5}
+.wdk .station.waiting .stop,.wdk .station.skipped .stop,.wdk .station.unknown .stop{fill:var(--muted);font-weight:400}
+.wdk .mark{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}
+.wdk .rail.off .line{opacity:.25}
+@keyframes wdk-pulse{50%{fill-opacity:.35}}
+@media (prefers-reduced-motion:reduce){.wdk .station.running .main{animation:none}}
 .wdk .stop{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
 .wdk .depot .main{filter:none}
 .wdk .name{fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}

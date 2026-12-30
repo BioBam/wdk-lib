@@ -1,13 +1,17 @@
+import { execFileSync } from 'child_process';
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
+import * as yaml from 'js-yaml';
 import * as ts from 'typescript';
 import { CdHitWorkflow } from '../src/examples/CdHitWorkflow';
 import { RnaseqWorkflow } from '../src/examples/rnaseq';
 import { Input, Output, Tool, ToolConfig, Workflow, WorkflowGraph } from '../src/lib';
 import { Construct } from '../src/lib/ConstructCompat';
+import { openCwl } from '../src/lib/viewer/browser';
 import { loadElk } from '../src/lib/viewer/elk';
 import { createMetro } from '../src/lib/viewer/metro';
-import { buildViewerModel, ViewerModel } from '../src/lib/viewer/model';
+import { buildViewerModel, readCwl, ViewerModel } from '../src/lib/viewer/model';
 import { createRenderer } from '../src/lib/viewer/render';
 
 class CopyTool extends Tool {
@@ -215,5 +219,132 @@ describe('Metro map', () => {
 
     expect(svg).toContain('class="line"');
     metro(buildViewerModel(rnaseq())).lines.forEach(l => expect(svg).toContain(`${l.name}</text>`));
+  });
+});
+
+describe('Reading CWL', () => {
+  const text = (workflow: Workflow) => yaml.dump(workflow.toMap(), { noRefs: true });
+  /** The same two steps in the ways that CWL allows. */
+  const tool = { class: 'CommandLineTool', baseCommand: 'cp', inputs: { a: 'File' }, outputs: { b: 'stdout' } };
+  const short = {
+    cwlVersion: 'v1.2',
+    class: 'Workflow',
+    id: 'two',
+    inputs: { reads: 'File' },
+    outputs: { result: { type: 'File', outputSource: 'second/b' } },
+    steps: { first: { run: tool, in: { a: 'reads' }, out: ['b'] }, second: { run: tool, in: { a: { source: 'first/b' } }, out: [{ id: 'b' }] } },
+  };
+  const wiring = (model: ViewerModel) => model.edges.map(e => `${e.from.node}.${e.from.port} > ${e.to.node}.${e.to.port}`).sort();
+
+  it.each([['rnaseq', rnaseq], ['chain', chain], ['cdhit', () => new CdHitWorkflow(new Construct('root'), 'cdhit')]])(
+    'finds in the exported file what the WDK knows (%s)', (_, make) => {
+      const paths = ({ nodes, ...model }: ViewerModel) => ({ ...model, nodes: nodes.map(n => ({ ...n, path: undefined })) });
+
+      expect(paths(openCwl(text(make())))).toEqual(paths(buildViewerModel(make())));
+    });
+
+  it('reads maps, lists and packed files alike', () => {
+    const packed = {
+      cwlVersion: 'v1.2',
+      $graph: [
+        { ...tool, id: '#copy.cwl', inputs: [{ id: '#copy.cwl/a', type: 'File' }], outputs: [{ id: '#copy.cwl/b', type: 'File' }] },
+        {
+          class: 'Workflow',
+          id: '#main',
+          inputs: [{ id: '#main/reads', type: 'File' }],
+          outputs: [{ id: '#main/result', type: 'File', outputSource: '#main/second/b' }],
+          steps: [
+            { id: '#main/first', run: '#copy.cwl', in: [{ id: '#main/first/a', source: '#main/reads' }], out: ['#main/first/b'] },
+            { id: '#main/second', run: '#copy.cwl', in: [{ id: '#main/second/a', source: '#main/first/b' }], out: ['#main/second/b'] },
+          ],
+        },
+      ],
+    };
+    const links = ['first.b > second.a', 'input:reads.reads > first.a', 'second.b > output:result.result'];
+
+    expect(wiring(readCwl(short))).toEqual(links);
+    expect(wiring(readCwl(packed))).toEqual(links);
+    expect(node(readCwl(packed), 'first').run).toBe('copy.cwl');
+  });
+
+  it('draws a step whose tool is in another file', () => {
+    const model = readCwl({ ...short, steps: { ...short.steps, first: { ...short.steps.first, run: 'tools/copy.cwl' } } });
+
+    expect(wiring(model)).toContain('first.b > second.a');
+    expect(node(model, 'first').notes).toEqual([{ level: 'info', text: 'The tool is in another file: tools/copy.cwl.' }]);
+  });
+
+  it('refuses what it can not draw', () => {
+    const loop = { $graph: [{ class: 'Workflow', id: '#main', inputs: [], outputs: [], steps: [{ id: 'again', run: '#main', in: [], out: [] }] }] };
+
+    expect(() => readCwl(loop)).toThrow('The CWL process "main" runs itself.');
+    expect(() => readCwl(tool)).toThrow('Only a CWL workflow can be drawn, and this is a CommandLineTool.');
+    expect(() => readCwl('text')).toThrow('This is not a CWL document');
+  });
+});
+
+describe('Map of a run', () => {
+  const metroOnly = createRenderer(undefined, createMetro);
+  const draw = (model: ViewerModel, run: any) => metroOnly.draw(model, { ...metroOnly.initialState(model), metro: true, run });
+
+  it('shows how each step went', () => {
+    const { body } = draw(buildViewerModel(chain()), { first: { state: 'failed', note: 'failed after 6s' }, second: { state: 'waiting', note: 'not reached' } });
+
+    expect(body).toMatch(/class="[^"]*station tool run failed[^"]*" data-id="first"[\s\S]*class="mark"/);
+    expect(body).toMatch(/station tool run waiting/);
+    expect(body).toContain('failed after 6s');
+    // The track to the second step and the one to the file it would have made.
+    expect(body.match(/rail off/g)).toHaveLength(2);
+  });
+
+  it('needs no layout engine, and says so for the cards', () => {
+    const model = buildViewerModel(chain());
+
+    expect(() => metroOnly.draw(model, metroOnly.initialState(model))).toThrow('only metro maps can be drawn');
+  });
+
+  it('never writes text of a workflow as HTML', () => {
+    const evil = '"><img src=x onerror=alert(1)><script>';
+    const cwl = {
+      cwlVersion: 'v1.2',
+      class: 'Workflow',
+      id: evil,
+      label: evil,
+      inputs: { [`in${evil}`]: { type: 'File', label: evil, doc: evil } },
+      outputs: { [`out${evil}`]: { type: 'File', outputSource: `step${evil}/o${evil}` } },
+      steps: {
+        [`step${evil}`]: {
+          run: { class: 'CommandLineTool', label: evil, doc: evil, baseCommand: evil, inputs: { i: { type: evil } }, outputs: { [`o${evil}`]: { type: evil } } },
+          in: { i: `in${evil}` },
+          out: [`o${evil}`],
+          when: evil,
+        },
+      },
+    };
+    const model = readCwl(cwl);
+    const drawn = draw(model, { [model.nodes.find(n => n.kind === 'tool')!.id]: { state: 'done', note: evil } });
+
+    expect(drawn.body).toContain('&lt;img');
+    expect(drawn.body).not.toMatch(/<(img|script)/);
+    expect(drawn.body).not.toMatch(/"[^"=<>]*"><img/);
+  });
+
+  it('works from the one-file bundle', () => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'wdk-viewer-'));
+    try {
+      const file = path.join(folder, 'viewer.js');
+      execFileSync(process.execPath, [path.join(__dirname, '../scripts/viewer-bundle.js'), file]);
+      const code = fs.readFileSync(file, 'utf8');
+      const bundle: any = { exports: {} };
+      new Function('module', code)(bundle);
+      const model = bundle.exports.openCwl(yaml.dump(rnaseq().toMap(), { noRefs: true }));
+
+      expect(bundle.exports.renderer.draw(model, { ...bundle.exports.renderer.initialState(model), metro: true }).lines.length).toBeGreaterThan(0);
+      // The bundler of the management web reads ES2015 only.
+      expect(ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ES2015, removeComments: true } }).outputText).not.toMatch(/\?\?|\?\.[a-z(\[]/i);
+      expect(code).not.toMatch(/ \?\? |\w\?\.[a-z(\[]/i);
+    } finally {
+      fs.rmSync(folder, { recursive: true });
+    }
   });
 });

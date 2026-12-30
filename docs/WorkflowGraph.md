@@ -73,6 +73,21 @@ Shortcuts: `/` searches steps, files and images, `f` fits the diagram to the
 window, `d` changes its direction, `m` switches between cards and metro, and
 `Esc` clears the selection.
 
+### In other web pages
+
+`node scripts/viewer-bundle.js <file.js>` writes the metro map as one JavaScript
+file that needs nothing else. It reads any CWL workflow, not only those of the
+WDK, and can show one run of it:
+
+```js
+const { openCwl, renderer } = require('./viewer');
+const model = openCwl(text);
+const run = { align: { state: 'done', note: '12m' }, count: { state: 'running' } };
+const { body } = renderer.draw(model, { ...renderer.initialState(model), metro: true, run });
+```
+
+The states are `done`, `failed`, `running`, `waiting`, `skipped` and `unknown`.
+
 ## Reading a diagram
 
 | Mark | Meaning |

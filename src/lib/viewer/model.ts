@@ -1,9 +1,6 @@
-import { IConstruct } from 'constructs';
 import * as yaml from 'js-yaml';
-import { ILinkable } from '../ILinkable';
-import { StepConstruct } from '../StepConstruct';
-import { StepClass } from '../ToolClass';
-import { Workflow } from '../Workflow';
+import type { Workflow } from '../Workflow';
+import { normalizeCwl } from './cwl';
 
 /** A value flowing out of a step or a workflow input: the node and the parameter it leaves from. */
 export interface PortRef {
@@ -35,6 +32,8 @@ export interface ViewerNode {
   kind: 'tool' | 'service' | 'expression' | 'workflow' | 'input' | 'output';
   /** Id used in the CWL. */
   name: string;
+  /** Id of the tool or sub-workflow it runs, when it is not the id of the step. */
+  run?: string;
   label: string;
   /** Set when the label alone does not tell neighbours apart. */
   title?: string;
@@ -88,6 +87,9 @@ export function typeName(type: any): string {
     const names = type.filter(t => t !== 'null').map(typeName);
     return names.join(' | ') + (names.length < type.length ? '?' : '');
   }
+  if (type === undefined) {
+    return 'any';
+  }
   if (type?.items !== undefined) {
     const items = typeName(type.items);
     return /[ ?]/.test(items) ? `(${items})[]` : `${items}[]`;
@@ -102,67 +104,100 @@ export function typeName(type: any): string {
 }
 
 /**
- * Collects what the viewer shows about a workflow. The structure and the links
- * come from the construct tree and every detail from the generated CWL, so the
- * page documents what actually runs.
+ * Collects what the viewer shows about a WDK workflow. Everything comes from
+ * the generated CWL, so the page documents what actually runs.
  */
 export function buildViewerModel(root: Workflow): ViewerModel {
-  const cwl = root.toMap();
-  const nodes: ViewerNode[] = [];
-  const ports = new Map<IConstruct, { node: ViewerNode; port: ViewerPort }>();
-  const register = (node: ViewerNode, parameters: IConstruct[], list: ViewerPort[]) =>
-    parameters.forEach((parameter, i) => ports.set(parameter, { node, port: list[i] }));
+  const model = readCwl(root.toMap(), root.path);
+  // An output can be called differently in the code than in the CWL.
+  root.outputs.forEach(output => {
+    const node = model.nodes.find(n => n.id === `output:${output.id}`);
+    if (node) {
+      node.path = output.path;
+    }
+  });
+  return model;
+}
 
-  for (const [i, input] of root.inputs.entries()) {
-    const port = inputPort(cwl.inputs[i]);
-    const node = parameterNode('input', port, input.path);
+/**
+ * Collects what the viewer shows about a CWL workflow, whoever wrote it.
+ *
+ * @param document the parsed CWL file
+ * @param path where the workflow is defined, shown in front of the path of each step
+ */
+export function readCwl(document: any, path?: string): ViewerModel {
+  const root = normalizeCwl(document);
+  if (root.class !== 'Workflow') {
+    throw new Error(`Only a CWL workflow can be drawn, and this is a ${root.class}.`);
+  }
+  const base = path ?? root.id ?? 'main';
+  const nodes: ViewerNode[] = [];
+  /** Where each value can be read inside a workflow: by the name a source uses. */
+  type Scope = Map<string, { node: ViewerNode; port: ViewerPort }>;
+  const links: { node: ViewerNode; port: ViewerPort; scope: Scope; sources: string[] }[] = [];
+  const sourcesOf = (value: any): string[] => value === undefined || value === null ? [] : [value].flat();
+  const link = (node: ViewerNode, port: ViewerPort, scope: Scope, value: any) =>
+    links.push({ node, port, scope, sources: sourcesOf(value) });
+  const top: Scope = new Map();
+
+  for (const input of root.inputs) {
+    const port = inputPort(input);
+    const node = parameterNode('input', port, `${base}/${port.name}`);
     nodes.push(node);
-    ports.set(input, { node, port });
+    top.set(port.name, { node, port });
   }
 
-  const addSteps = (workflow: Workflow, document: any, parent?: string) => {
-    workflow.steps.forEach((step, i) => {
-      if (!(step instanceof StepConstruct)) {
-        return;
-      }
-      const node = stepNode(step, document.steps[i], parent);
+  /** What a value read inside a sub-workflow stands for outside of it. */
+  const outer = new Map<ViewerPort, { scope: Scope; sources: string[] }>();
+  const addSteps = (workflow: any, scope: Scope, parent?: string) => {
+    for (const entry of workflow.steps) {
+      const node = stepNode(entry, parent, base);
       nodes.push(node);
-      register(node, step.inputs, node.inputs);
-      register(node, step.outputs, node.outputs);
-      if (step instanceof Workflow) {
-        addSteps(step, document.steps[i].run, node.id);
+      node.outputs.forEach(port => scope.set(`${node.name}/${port.name}`, { node, port }));
+      for (const port of node.inputs) {
+        const wired = entry.in.find((i: any) => i.id === port.name);
+        link(node, port, scope, wired?.source);
+        outer.set(port, { scope, sources: sourcesOf(wired?.source) });
       }
-    });
+      if (entry.run.class === 'Workflow') {
+        const inner: Scope = new Map(node.inputs.map(port => [port.name, { node, port }]));
+        addSteps(entry.run, inner, node.id);
+        for (const port of node.outputs) {
+          const output = entry.run.outputs.find((o: any) => o.id === port.name);
+          link(node, port, inner, output.outputSource);
+          outer.set(port, { scope: inner, sources: sourcesOf(output.outputSource) });
+        }
+      }
+    }
   };
-  addSteps(root, cwl);
+  addSteps(root, top);
 
-  for (const [i, output] of root.outputs.entries()) {
-    const port = outputPort(cwl.outputs[i]);
-    const node = parameterNode('output', port, output.path);
+  for (const output of root.outputs) {
+    const port = outputPort(output);
+    const node = parameterNode('output', port, `${base}/${port.name}`);
     nodes.push(node);
-    ports.set(output, { node, port });
+    link(node, port, top, output.outputSource);
   }
 
   // Follow the links through sub-workflow parameters to where each value starts.
-  const origins = (parameter: IConstruct, seen: Set<IConstruct>): PortRef[] => {
+  const origins = (scope: Scope, sources: string[], seen: Set<ViewerPort>): PortRef[] => {
     const found: PortRef[] = [];
-    for (const link of ((parameter as any).links ?? []) as (ILinkable & IConstruct)[]) {
-      const source = ports.get(link);
-      if (!source || seen.has(link)) {
+    for (const name of sources) {
+      const source = scope.get(name);
+      if (!source || seen.has(source.port)) {
         continue;
       }
-      seen.add(link);
-      const refs = source.node.kind === 'workflow' || source.node.kind === 'service'
-        ? origins(link, seen)
-        : [{ node: source.node.id, port: source.port.name }];
+      seen.add(source.port);
+      const further = isGroup(source.node) ? outer.get(source.port) : undefined;
+      const refs = further ? origins(further.scope, further.sources, seen) : [{ node: source.node.id, port: source.port.name }];
       refs.filter(r => !found.some(f => f.node === r.node && f.port === r.port)).forEach(r => found.push(r));
     }
     return found;
   };
   const edges: ViewerEdge[] = [];
-  for (const [parameter, { node, port }] of ports) {
-    port.from = origins(parameter, new Set([parameter]));
-    if (node.kind !== 'workflow' && node.kind !== 'service') {
+  for (const { node, port, scope, sources } of links) {
+    port.from = origins(scope, sources, new Set([port]));
+    if (!isGroup(node)) {
       port.from.forEach(from => edges.push({ from, to: { node: node.id, port: port.name }, type: port.type }));
     }
   }
@@ -175,7 +210,12 @@ export function buildViewerModel(root: Workflow): ViewerModel {
   nodes.filter(twins).forEach(node => { node.title = node.name; });
   nodes.forEach(node => { node.label = node.title ?? node.label; });
 
-  return { id: root.id, label: root.label ?? root.id, cwlVersion: String(cwl.cwlVersion ?? 'v1.2'), nodes: inRunOrder(nodes, edges), edges };
+  const id = root.id ?? 'main';
+  return { id, label: root.label ?? id, cwlVersion: String(root.cwlVersion ?? 'v1.2'), nodes: inRunOrder(nodes, edges), edges };
+}
+
+function isGroup(node: ViewerNode): boolean {
+  return node.kind === 'workflow' || node.kind === 'service';
 }
 
 /** Lists the steps of each workflow in the order the data flows, not in the order they were written. */
@@ -226,28 +266,37 @@ function parameterNode(kind: 'input' | 'output', port: ViewerPort, path: string)
   };
 }
 
-function stepNode(step: StepConstruct, entry: any, parent: string | undefined): ViewerNode {
-  const run = entry.run;
+/** A sub-workflow that stands for one containerized service: a single tool, and expressions that prepare its values. */
+function serviceTool(run: any): any {
+  const tools = run.steps.filter((s: any) => s.run.class !== 'ExpressionTool');
+  return tools.length === 1 && run.steps.length > 1 && tools[0].run.class === 'CommandLineTool' ? tools[0].run : undefined;
+}
+
+function stepNode(entry: any, parent: string | undefined, base: string): ViewerNode {
+  // A tool in another file: only its name and links are known.
+  const elsewhere = typeof entry.run === 'string';
+  const run = elsewhere ? { inputs: entry.in.map((i: any) => ({ id: i.id })), outputs: entry.out.map((id: string) => ({ id })) } : entry.run;
   const requirements: any[] = [...(run.requirements ?? []), ...(run.hints ?? [])];
   const requirement = (name: string) => requirements.find(r => String(r.class).endsWith(name));
-  const isWorkflow = step instanceof Workflow;
-  // A CloudService is a sub-workflow that stands for a single containerized service.
-  const isService = isWorkflow && (step as any).service instanceof StepConstruct;
+  const isWorkflow = run.class === 'Workflow';
+  const inner = isWorkflow ? serviceTool(run) : undefined;
+  const id = parent ? `${parent}/${entry.id}` : entry.id;
 
   const inputs: ViewerPort[] = (run.inputs ?? []).map((input: any) => {
     const port = inputPort(input);
-    const wiring = (entry.in ?? []).find((i: any) => i.id === input.id);
+    const wiring = entry.in.find((i: any) => i.id === input.id);
     port.valueFrom = text(wiring?.valueFrom);
     port.pickValue = text(wiring?.pickValue);
     return port;
   });
   const node: ViewerNode = {
-    id: parent ? `${parent}/${step.id}` : step.id,
+    id,
     parent,
-    kind: isService ? 'service' : isWorkflow ? 'workflow' : step.stepClass === StepClass.EXPRESSION_TOOL ? 'expression' : 'tool',
-    name: step.id,
-    label: step.label ?? step.id,
-    path: step.path,
+    kind: inner ? 'service' : isWorkflow ? 'workflow' : run.class === 'ExpressionTool' ? 'expression' : 'tool',
+    name: entry.id,
+    // The card of a service shows the container that does the work.
+    label: run.label ?? inner?.label ?? entry.label ?? entry.id,
+    path: `${base}/${id}`,
     doc: text(run.doc),
     inputs,
     outputs: (run.outputs ?? []).map(outputPort),
@@ -262,10 +311,12 @@ function stepNode(step: StepConstruct, entry: any, parent: string | undefined): 
     node.scatter = { over, method: text(entry.scatterMethod) };
   }
 
-  // The card of a service shows the container that does the work.
-  const inner = isService ? run.steps.find((s: any) => s.id === (step as any).service.id)?.run : undefined;
-  if (inner) {
-    node.label = step.label ?? inner.label ?? step.id;
+  if (run.id && run.id !== entry.id) {
+    node.run = run.id;
+  }
+  if (elsewhere) {
+    node.notes.push({ level: 'info', text: `The tool is in another file: ${entry.run}.` });
+    return node;
   }
   const worker: any[] = inner ? [...(inner.requirements ?? []), ...(inner.hints ?? [])] : requirements;
   const find = (name: string) => worker.find(r => String(r.class).endsWith(name));
@@ -290,7 +341,7 @@ function stepNode(step: StepConstruct, entry: any, parent: string | undefined): 
     node.staged = Array.isArray(listing) ? listing.map((l: any) => typeof l === 'string' ? l : [l.entryname, l.entry].filter(Boolean).join(' ← ')) : undefined;
   }
 
-  const wired: any[] = entry.in ?? [];
+  const wired: any[] = entry.in;
   const feature = (used: any, name: string) => used && node.features.push(name);
   feature(node.scatter, 'scatter');
   feature(node.when, 'when');
@@ -352,7 +403,7 @@ function commandLine(run: any): string[] {
 
 function notesFor(node: ViewerNode, nested: boolean): ViewerNote[] {
   const notes: ViewerNote[] = [];
-  if (node.kind === 'tool') {
+  if (node.kind === 'tool' && node.command) {
     if (!node.image) {
       notes.push({ level: 'warn', text: 'No container image: the command runs on the host.' });
     } else if (!/[@:][^/]+$/.test(node.image) || node.image.endsWith(':latest')) {

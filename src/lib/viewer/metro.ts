@@ -201,7 +201,9 @@ export function createMetro(kit: MetroKit) {
       const cut = cuts.sort((a, b) => widest(a) - widest(b))[0];
       return (cut ? [label.slice(0, cut), label.slice(cut)] : [label]).map(t => kit.clip(t.trim(), room, 12.5, true));
     };
-    const noteOf = (n: ViewerNode) => [n.scatter && 'per item', n.when && 'conditional'].filter(Boolean).join(' · ');
+    /** Stations a run did not call at (yet); the tracks to and from them fade. */
+    const isOff = (id: string) => ['waiting', 'skipped', 'unknown'].includes(state.run?.[id]?.state ?? '');
+    const noteOf = (n: ViewerNode) => state.run ? state.run[n.id]?.note ?? '' : [n.scatter && 'per item', n.when && 'conditional'].filter(Boolean).join(' · ');
     const textOf = (n: ViewerNode) => {
       const text = wrap(n.label, state.vertical ? 170 : 128);
       const note = noteOf(n);
@@ -440,7 +442,8 @@ export function createMetro(kit: MetroKit) {
       const parts = hop.lines.length > 0
         ? hop.lines.map(i => `<path class="line" data-line="${i}" style="stroke:${COLORS[i]}" d="${smooth(beside(points, shift(i)))}"/>`)
         : [`<path class="line other" d="${smooth(points)}"/>`];
-      return `<g class="edge rail" data-links="${kit.escape(JSON.stringify(hop.links.map(l => [l.from, l.to])))}">` +
+      const off = hop.links.every(l => isOff(l.from) || isOff(l.to));
+      return `<g class="edge rail${off ? ' off' : ''}" data-links="${kit.escape(JSON.stringify(hop.links.map(l => [l.from, l.to])))}">` +
         `<title>${kit.escape([...new Set(hop.links.flatMap(l => l.names))].join(', '))}</title>${parts.join('')}</g>`;
     };
 
@@ -483,20 +486,23 @@ export function createMetro(kit: MetroKit) {
           ? calls.get(n.id)!.map(i => `<path class="line" data-line="${i}" style="stroke:${COLORS[i]}" d="M${xy([0, shift(i)]).join(' ')}L${xy([sign * (state.vertical ? 44 : 60), shift(i)]).join(' ')}"/>`).join('')
           : `<path class="line other" d="${state.vertical ? `M${low} ${at[1]}H${at[0]}` : `M0 ${high}${other ? `L${at[0]} ${high + 16}` : ''}V${at[1]}`}"/>`;
         return {
-          rail: `<g class="edge rail" data-links="${kit.escape(JSON.stringify(ids))}" transform="translate(${fixed(x)} ${fixed(y)})">${strokes}</g>`,
+          rail: `<g class="edge rail${isOff(n.id) ? ' off' : ''}" data-links="${kit.escape(JSON.stringify(ids))}" transform="translate(${fixed(x)} ${fixed(y)})">${strokes}</g>`,
           card: `${attributes(card, `depot ${kind}`, [x + at[0], y + at[1]])}<title>${kit.escape((card.members ?? [card]).map(m => m.label).join(', '))}</title>${tile}${caption}</g>`,
         };
       };
       const { input, output } = depots.get(n.id)!;
       const both = Boolean(input && !isFirst(n.id) && output && !isLast(n.id));
       const sides = [depot(input, 'input', isFirst(n.id), both), depot(output, 'output', isLast(n.id), both)].filter(Boolean) as { rail: string; card: string }[];
-      const classes = ['station', n.kind, n.when ? 'maybe' : '', n.scatter ? 'many' : ''].filter(Boolean).join(' ');
+      const went = state.run?.[n.id]?.state;
+      const classes = ['station', n.kind, n.when ? 'maybe' : '', n.scatter ? 'many' : '', went ? `run ${went}` : ''].filter(Boolean).join(' ');
+      const [mx, my] = xy([0, (low + high) / 2]);
+      const cross = went === 'failed' ? `<path class="mark" d="M${fixed(mx - 3)} ${fixed(my - 3)}l6 6m0 -6l-6 6"/>` : '';
       const area = state.vertical
         ? `x="${fixed(low - 12)}" y="${fixed(-Math.max(height / 2, 12) - 3)}" width="${fixed(tx + wide - low + 16)}" height="${fixed(Math.max(height, 24) + 6)}"`
         : `x="${fixed(-Math.max(wide / 2, 12) - 3)}" y="${fixed(top - 14)}" width="${fixed(Math.max(wide, 24) + 6)}" height="${fixed(high + radius + 6 - top + 14)}"`;
       return {
         rails: sides.map(s => s.rail).join(''),
-        body: `${attributes(n, classes, [x, y])}<title>${kit.escape(n.doc ?? n.label)}</title><rect class="area" ${area}/>${n.scatter ? pill(radius + 4, 'ring') : ''}${pill(radius, 'main')}${words}</g>${sides.map(s => s.card).join('')}`,
+        body: `${attributes(n, classes, [x, y])}<title>${kit.escape(n.doc ?? n.label)}</title><rect class="area" ${area}/>${n.scatter ? pill(radius + 4, 'ring') : ''}${pill(radius, 'main')}${cross}${words}</g>${sides.map(s => s.card).join('')}`,
       };
     };
 

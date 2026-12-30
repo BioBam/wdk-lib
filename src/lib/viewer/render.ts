@@ -1,3 +1,4 @@
+import type { createMetro } from './metro';
 import type { ViewerModel, ViewerNode } from './model';
 
 /** What the diagram currently shows. */
@@ -10,6 +11,28 @@ export interface ViewState {
   labels: boolean;
   /** Draw the steps from top to bottom instead of left to right. */
   vertical: boolean;
+  /** Draw a metro map instead of cards. */
+  metro: boolean;
+  /** On the metro map, also draw direct links between stations that a line already joins. */
+  shortcuts: boolean;
+}
+
+/** What one connection of the diagram stands for. */
+export interface Link {
+  id: string;
+  from: string;
+  to: string;
+  names: string[];
+  data: boolean;
+  starts: string[];
+  ends: string[];
+}
+
+export interface MetroLine {
+  name: string;
+  color: string;
+  /** Ids of the stations it calls at. */
+  stops: string[];
 }
 
 export interface Drawing {
@@ -18,6 +41,11 @@ export interface Drawing {
   body: string;
   /** Cards that stand for several inputs or outputs. */
   combined: ViewerNode[];
+  links: Link[];
+  /** Lines of the metro map; none for cards. */
+  lines: MetroLine[];
+  /** How many direct links the metro map leaves out. */
+  shortcuts: number;
 }
 
 export interface Renderer {
@@ -42,7 +70,7 @@ export interface Renderer {
  * The page embeds this function through its source text, so it must not refer
  * to anything outside its own body.
  */
-export function createRenderer(ElkWorker: any): Renderer {
+export function createRenderer(ElkWorker: any, metroMap: typeof createMetro): Renderer {
   const worker = new ElkWorker();
   let reply: any;
   worker.onmessage = (event: any) => { reply = event.data; };
@@ -107,6 +135,15 @@ export function createRenderer(ElkWorker: any): Renderer {
 .wdk .edge .tip{fill:var(--edge);stroke:none}
 .wdk .edge.soft .tip{fill:var(--edge-soft)}
 .wdk .edge .hit{stroke:transparent;stroke-width:12}
+.wdk .rail .line{stroke-width:5}
+.wdk .rail .other{stroke:var(--edge-soft);stroke-width:2.5}
+.wdk .area{fill:transparent}
+.wdk .station .main{fill:var(--card);stroke:var(--ink);stroke-width:2.2}
+.wdk .station.workflow .main{stroke:#7d3fe6;stroke-width:3}
+.wdk .station.maybe .main{stroke-dasharray:3.5 2.5}
+.wdk .station .ring{fill:var(--card);stroke:var(--ink-2);stroke-width:1.2}
+.wdk .stop{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.wdk .depot .main{filter:none}
 .wdk .name{fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
 .wdk .in-group .name{stroke:var(--group)}
 `;
@@ -122,7 +159,6 @@ export function createRenderer(ElkWorker: any): Renderer {
     output: ['#6cae3e', '#3f8624'],
   };
   const PARAMETERS = 'input:*';
-  type Link = { id: string; from: string; to: string; names: string[]; data: boolean; starts: string[]; ends: string[] };
 
   const escape = (value: any) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const icon = (name: string, size: number) =>
@@ -167,7 +203,7 @@ export function createRenderer(ElkWorker: any): Renderer {
     // sub-workflows open unless that would make the first view crowded.
     const steps = model.nodes.filter(n => n.kind !== 'input' && n.kind !== 'output');
     const open = steps.filter(n => n.kind === 'workflow');
-    return { expanded: steps.length <= 24 ? open.map(n => n.id) : [], split: false, labels: true, vertical: false };
+    return { expanded: steps.length <= 24 ? open.map(n => n.id) : [], split: false, labels: true, vertical: false, metro: false, shortcuts: false };
   };
 
   /** Nodes and connections left once closed sub-workflows hide what they contain. */
@@ -252,7 +288,7 @@ export function createRenderer(ElkWorker: any): Renderer {
           : node.command?.[0] ?? node.name;
   };
 
-  const draw = (model: ViewerModel, state: ViewState) => {
+  const drawCards = (model: ViewerModel, state: ViewState): Drawing => {
     const { nodes, links, combined } = visible(model, state);
     const childrenOf = (id?: string) => nodes.filter(n => n.parent === id);
     const stepsIn = (id: string) => model.nodes.filter(n => n.parent === id).length;
@@ -427,15 +463,24 @@ export function createRenderer(ElkWorker: any): Renderer {
 
     // Groups go first so that connections run over them, but under titles and cards.
     const groups = nodes.filter(isOpen);
-    const gradients = Object.entries(TILES).map(([kind, [from, to]]) =>
-      `<linearGradient id="wdk-${kind}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient>`).join('');
     return {
       width: Math.ceil(laid.width),
       height: Math.ceil(laid.height),
       combined,
-      body: `<defs>${gradients}</defs>${groups.map(n => drawNode(n)).join('')}${[...links].sort((a, b) => Number(a.data) - Number(b.data)).map(drawEdge).join('')}` +
+      links,
+      lines: [],
+      shortcuts: 0,
+      body: `${groups.map(n => drawNode(n)).join('')}${[...links].sort((a, b) => Number(a.data) - Number(b.data)).map(drawEdge).join('')}` +
         groups.map(n => drawNode(n, 'title')).join('') + nodes.filter(n => !isOpen(n)).map(n => drawNode(n)).join(''),
     };
+  };
+
+  const gradients = Object.entries(TILES).map(([kind, [from, to]]) =>
+    `<linearGradient id="wdk-${kind}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient>`).join('');
+  const metro = metroMap({ escape, icon, iconOf, isData, measure, clip, visible });
+  const draw = (model: ViewerModel, state: ViewState): Drawing => {
+    const drawing = state.metro ? metro.draw(model, state) : drawCards(model, state);
+    return { ...drawing, body: `<defs>${gradients}</defs>${drawing.body}` };
   };
 
   return { icons, escape, icon, iconOf, isData, shortImage, resources, initialState, draw, css, light, dark };

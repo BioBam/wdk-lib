@@ -81,6 +81,13 @@ export interface WorkflowSvgOptions {
   readonly vertical?: boolean;
 
   /**
+   * Draw a metro map: steps are stations, and each route through the workflow is a coloured line.
+   *
+   * @default false
+   */
+  readonly metro?: boolean;
+
+  /**
    * Use the dark colors.
    *
    * @default false

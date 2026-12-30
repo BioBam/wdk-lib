@@ -6,6 +6,7 @@ import { RnaseqWorkflow } from '../src/examples/rnaseq';
 import { Input, Output, Tool, ToolConfig, Workflow, WorkflowGraph } from '../src/lib';
 import { Construct } from '../src/lib/ConstructCompat';
 import { loadElk } from '../src/lib/viewer/elk';
+import { createMetro } from '../src/lib/viewer/metro';
 import { buildViewerModel, ViewerModel } from '../src/lib/viewer/model';
 import { createRenderer } from '../src/lib/viewer/render';
 
@@ -105,7 +106,7 @@ describe('WorkflowGraph.toSvg', () => {
 
   it('combines the inputs that go together', () => {
     const cdhit = buildViewerModel(new CdHitWorkflow(new Construct('root'), 'cdhit'));
-    const renderer = createRenderer(loadElk());
+    const renderer = createRenderer(loadElk(), createMetro);
     const state = renderer.initialState(cdhit);
 
     expect(renderer.draw(cdhit, state).combined.map(c => c.label)).toEqual(['13 parameters']);
@@ -133,13 +134,86 @@ describe('WorkflowGraph.page', () => {
     // The page carries the source text of this function: a reference to
     // anything outside it would only fail in the browser.
     const source = fs.readFileSync(path.join(__dirname, '../src/lib/viewer/render.ts'), 'utf8');
-    const compiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS } }).outputText;
     const exported: any = {};
-    new Function('exports', compiled)(exported);
-    const alone = new Function(`return ${exported.createRenderer.toString()};`)()(loadElk());
+    for (const text of [source, fs.readFileSync(path.join(__dirname, '../src/lib/viewer/metro.ts'), 'utf8')]) {
+      const compilerOptions = { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS };
+      new Function('exports', ts.transpileModule(text, { compilerOptions }).outputText)(exported);
+    }
+    const alone = new Function(`return ${exported.createRenderer.toString()};`)()(loadElk(), new Function(`return ${exported.createMetro.toString()};`)());
     const model = buildViewerModel(rnaseq());
 
-    const same = alone.draw(model, alone.initialState(model)).body === createRenderer(loadElk()).draw(model, alone.initialState(model)).body;
-    expect(same).toBe(true);
+    for (const metroMap of [false, true]) {
+      const state = { ...alone.initialState(model), metro: metroMap };
+      expect(alone.draw(model, state).body === createRenderer(loadElk(), createMetro).draw(model, state).body).toBe(true);
+    }
+  });
+});
+
+describe('Metro map', () => {
+  const renderer = createRenderer(loadElk(), createMetro);
+  const metro = (model: ViewerModel, options = {}) => renderer.draw(model, { ...renderer.initialState(model), metro: true, ...options });
+
+  /** One start, two parallel branches and one end, plus a direct link from start to end. */
+  const diamond = () => {
+    const workflow = new Workflow(new Construct('root'), 'diamond');
+    const [start, left, right, end] = ['start', 'left', 'right', 'end'].map(id => new CopyTool(workflow, id, id));
+    start.source.linkTo(Input.file(workflow, 'reads'));
+    left.source.linkTo(start.copy);
+    right.source.linkTo(start.copy);
+    end.source.linkTo(left.copy);
+    end.unused.linkTo(right.copy);
+    const extra = Input.file(end, 'extra').withPosition(2);
+    extra.linkTo(start.copy);
+    Output.fromStepOutput(workflow, end.copy).as('result');
+    return buildViewerModel(workflow);
+  };
+
+  it('runs one line through each branch, named after it', () => {
+    const { lines } = metro(diamond());
+
+    expect(lines.map(l => l.name).sort()).toEqual(['left', 'right']);
+    expect(lines.map(l => l.stops.length)).toEqual([3, 3]);
+  });
+
+  it('leaves out direct links and says how many, unless asked for them', () => {
+    const direct = '[[&quot;start&quot;,&quot;end&quot;]]';
+    const [plain, full] = [metro(diamond()), metro(diamond(), { shortcuts: true })];
+
+    expect(plain.shortcuts).toBe(1);
+    expect(plain.body).not.toContain(direct);
+    expect(full.shortcuts).toBe(0);
+    expect(full.body).toContain(direct);
+    expect(full.lines).toEqual(plain.lines);
+  });
+
+  it.each([{}, { vertical: true }])('draws every station, with sub-workflows open (%j)', options => {
+    const model = buildViewerModel(rnaseq());
+    const { body } = metro(model, options);
+
+    model.nodes.filter(n => n.kind === 'tool' || n.kind === 'expression').forEach(n => expect(body).toContain(`data-id="${n.id}"`));
+    expect(body).not.toMatch(/NaN|undefined|Infinity/);
+  });
+
+  it('turns the map when asked', () => {
+    const model = diamond();
+    const [across, down] = [metro(model, { vertical: false }), metro(model, { vertical: true })];
+
+    expect(across.width).toBeGreaterThan(across.height);
+    expect(down.height).toBeGreaterThan(across.height);
+    expect(down.lines).toEqual(across.lines);
+  });
+
+  it('draws a workflow whose steps are not linked', () => {
+    const workflow = new Workflow(new Construct('root'), 'single');
+    new CopyTool(workflow, 'copy', 'Copy');
+
+    expect(metro(buildViewerModel(workflow)).lines).toEqual([]);
+  });
+
+  it('names the lines in a picture', () => {
+    const svg = WorkflowGraph.of(rnaseq()).toSvg({ metro: true });
+
+    expect(svg).toContain('class="line"');
+    metro(buildViewerModel(rnaseq())).lines.forEach(l => expect(svg).toContain(`${l.name}</text>`));
   });
 });

@@ -1,22 +1,31 @@
 import { elkSource, loadElk } from './elk';
+import { createMetro } from './metro';
 import type { PortRef, ViewerModel, ViewerNode, ViewerPort } from './model';
 import { createRenderer, Drawing, Renderer, ViewState } from './render';
 
 let shared: Renderer | undefined;
 
 function renderer(): Renderer {
-  shared = shared ?? createRenderer(loadElk());
+  shared = shared ?? createRenderer(loadElk(), createMetro);
   return shared;
 }
 
+/** A metro map outside the page carries the names of its lines. */
+function withLegend(draw: Renderer, drawing: Drawing): Drawing {
+  const entries = drawing.lines.length > 1 ? drawing.lines : [];
+  const rows = entries.map((line, i) => `<path d="M28 ${drawing.height + 12 + i * 22}h26" stroke="${line.color}" stroke-width="5" stroke-linecap="round"/>` +
+    `<text x="64" y="${drawing.height + 16 + i * 22}" font-size="12">${draw.escape(line.name)}</text>`);
+  return { ...drawing, height: drawing.height + (rows.length > 0 ? rows.length * 22 + 14 : 0), body: drawing.body + rows.join('') };
+}
+
 /** The diagram alone, as a standalone SVG file. */
-export function svgFile(model: ViewerModel, options: { expandAll?: boolean; vertical?: boolean; dark?: boolean }): string {
+export function svgFile(model: ViewerModel, options: { expandAll?: boolean; vertical?: boolean; dark?: boolean; metro?: boolean }): string {
   const draw = renderer();
-  const state = { ...draw.initialState(model), vertical: options.vertical ?? false };
+  const state = { ...draw.initialState(model), vertical: options.vertical ?? false, metro: options.metro ?? false };
   if (options.expandAll) {
     state.expanded = model.nodes.filter(n => n.kind === 'workflow' || n.kind === 'service').map(n => n.id);
   }
-  const { width, height, body } = draw.draw(model, state);
+  const { width, height, body } = withLegend(draw, draw.draw(model, state));
   return `<svg xmlns="http://www.w3.org/2000/svg" class="wdk" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" ` +
     `role="img" aria-label="${draw.escape(model.label)}">\n<style>.wdk{${options.dark ? draw.dark : draw.light}}${draw.css}</style>\n` +
     `<rect width="${width}" height="${height}" rx="12" fill="var(--bg)"/>\n${body}\n</svg>\n`;
@@ -45,7 +54,7 @@ ${draw.css}${PAGE_CSS}</style>
 ${inline(elkSource())}
 return module.exports.Worker || module.exports; })();</script>
 <script type="application/json" id="data">${JSON.stringify({ title, models }).replace(/</g, '\\u003c')}</script>
-<script>${inline(`(${viewerPage.toString()})((${createRenderer.toString()})(WdkElk));`)}</script>
+<script>${inline(`(${viewerPage.toString()})((${createRenderer.toString()})(WdkElk, ${createMetro.toString()}), ${withLegend.toString()});`)}</script>
 </body>
 </html>
 `;
@@ -64,14 +73,14 @@ declare const URL: any;
  * Runs in the browser. Like `createRenderer`, it is embedded through its source
  * text and must not refer to anything outside its own body.
  */
-function viewerPage(draw: Renderer) {
+function viewerPage(draw: Renderer, legendInside: typeof withLegend) {
   const { title, models }: { title: string; models: ViewerModel[] } = JSON.parse(document.getElementById('data').textContent);
   const { escape, icon } = draw;
   const states = new Map<string, ViewState>(models.map(m => [m.id, draw.initialState(m)]));
   let model = models[0];
   let selected: string | undefined;
   let zoom = { x: 0, y: 0, k: 1 };
-  let drawn: Drawing = { width: 0, height: 0, body: '', combined: [] };
+  let drawn: Drawing = { width: 0, height: 0, body: '', combined: [], links: [], lines: [], shortcuts: 0 };
   const state = () => states.get(model.id)!;
   const node = (id?: string) => model.nodes.find(n => n.id === id);
   const isStep = (n: ViewerNode) => n.kind !== 'input' && n.kind !== 'output';
@@ -82,17 +91,33 @@ function viewerPage(draw: Renderer) {
   document.getElementById('app').innerHTML = `
 <header><div class="brand"><span class="mark tool">${icon('workflow', 17)}</span><b>${escape(title)}</b></div>
 <label class="search">${icon('search', 15)}<input id="search" type="search" placeholder="Find a step, file or image" aria-label="Find a step, file or image"><kbd>/</kbd></label>
-<div class="tools"><label class="switch"><input type="checkbox" id="split">Separate inputs and outputs</label><label class="switch"><input type="checkbox" id="labels">Output names</label>
+<div class="tools"><label class="switch card-only"><input type="checkbox" id="split">Separate inputs and outputs</label><label class="switch card-only"><input type="checkbox" id="labels">Output names</label>
+<label class="switch metro-only"><input type="checkbox" id="shortcuts">All links</label>
+<div class="views" role="group" aria-label="View"><button data-action="cards">Cards</button><button data-action="metro" title="Metro map (m)">Metro</button></div>
 <button data-action="expand" class="wide">Expand all</button><button data-action="collapse" class="wide">Collapse all</button>
 ${button('svg', 'download', 'Download as SVG')}${button('theme', 'theme', 'Switch light and dark')}</div></header>
 <nav id="nav"></nav>
 <main id="canvas"><svg id="diagram"></svg><div class="zoom">${button('in', 'plus', 'Zoom in')}${button('out', 'minus', 'Zoom out')}${button('fit', 'fit', 'Fit to screen (f)')}${button('turn', 'turn', 'Change direction (d)')}</div>
-<div class="legend"><span><i class="solid"></i>files</span><span><i class="soft"></i>values</span><span><i class="stack"></i>runs once per item</span><span><i class="dashed"></i>conditional</span></div></main>
+<div class="legend" id="legend"></div></main>
 <aside id="panel" tabindex="-1"></aside>`;
   const $ = (id: string) => document.getElementById(id);
   const canvas = $('canvas');
   const diagram = $('diagram');
 
+  const legend = () => {
+    const direct = drawn.shortcuts === 1 ? '1 direct link' : `${drawn.shortcuts} direct links`;
+    $('legend').innerHTML = !state().metro
+      ? '<span><i class="solid"></i>files</span><span><i class="soft"></i>values</span><span><i class="stack"></i>runs once per item</span><span><i class="dashed"></i>conditional</span>'
+      : drawn.lines.map((l, i) => `<button data-line="${i}" title="Show only this line"><i style="border-color:${l.color}"></i>${escape(l.name)}</button>`).join('') +
+        (drawn.shortcuts > 0 ? `<span title="They join stations that a line already joins. Turn on All links to see them.">${direct} not drawn</span>` : '');
+  };
+  const solo = (line?: string) => {
+    const on = line !== undefined && !$('legend').querySelector(`[data-line="${line}"]`).classList.contains('on');
+    diagram.classList.toggle('solo', on);
+    $('legend').querySelectorAll('button').forEach((e: any) => e.classList.toggle('on', on && e.dataset.line === line));
+    diagram.querySelectorAll('.line').forEach((e: any) => e.classList.toggle('lit', on && e.dataset.line === line));
+    diagram.querySelectorAll('.station').forEach((e: any) => e.classList.toggle('lit', on && drawn.lines[Number(line)].stops.includes(e.dataset.id)));
+  };
   const place = () => {
     diagram.firstElementChild?.setAttribute('transform', `translate(${zoom.x} ${zoom.y}) scale(${zoom.k})`);
     canvas.style.backgroundPosition = `${zoom.x}px ${zoom.y}px`;
@@ -139,28 +164,36 @@ ${button('svg', 'download', 'Download as SVG')}${button('theme', 'theme', 'Switc
       return;
     }
     shape.classList.add('on', 'selected');
-    const edges: any[] = [...diagram.querySelectorAll('.edge')];
+    const members = list(shape, 'members');
+    // One row of a combined card: follow only what that row feeds or receives.
+    const row = !state().metro && members.includes(id!);
+    const begin = state().metro && members.length > 0 ? (members.includes(id!) ? [id!] : members) : [shape.dataset.id as string];
     const within = (inner: string, outer: string) => inner === outer || inner.startsWith(`${outer}/`);
-    const start: string = shape.dataset.id;
-    const walk = (near: string, far: string, ends: string) => {
-      const seen = new Set<string>([start]);
-      const queue = [start];
+    const related = new Set<string>(begin);
+    const passed = new Set<string>();
+    const walk = (near: 'from' | 'to', far: 'from' | 'to', ends: 'starts' | 'ends') => {
+      const seen = new Set<string>(begin);
+      const queue = [...begin];
       while (queue.length > 0) {
         const at = queue.pop()!;
-        // For one row of a combined card, follow only what that row feeds or receives.
-        edges.filter(e => within(e.dataset[near], at) && (at !== start || start === id || list(e, ends).includes(id!))).forEach(e => {
-          e.classList.add('on');
-          if (!seen.has(e.dataset[far])) {
-            seen.add(e.dataset[far]);
-            queue.push(e.dataset[far]);
+        drawn.links.filter(l => within(l[near], at) && (!row || at !== begin[0] || l[ends].includes(id!))).forEach(l => {
+          passed.add(`${l.from}>${l.to}`);
+          related.add(l[far]);
+          if (!seen.has(l[far])) {
+            seen.add(l[far]);
+            queue.push(l[far]);
           }
         });
       }
-      return seen;
     };
-    const related = new Set([...walk('from', 'to', 'starts'), ...walk('to', 'from', 'ends')]);
+    walk('from', 'to', 'starts');
+    walk('to', 'from', 'ends');
+    diagram.querySelectorAll('.edge').forEach((e: any) => {
+      const links: string[][] = e.dataset.links ? JSON.parse(e.dataset.links) : [[e.dataset.from, e.dataset.to]];
+      e.classList.toggle('on', links.some(([from, to]) => passed.has(`${from}>${to}`)));
+    });
     diagram.querySelectorAll('.node,.title').forEach((e: any) => {
-      if ([...related].some(r => within(r, e.dataset.id) || within(e.dataset.id, r))) {
+      if ([...related].some(r => within(r, e.dataset.id) || within(e.dataset.id, r)) || list(e, 'members').some(m => related.has(m))) {
         e.classList.add('on');
       }
     });
@@ -315,16 +348,20 @@ ${button('svg', 'download', 'Download as SVG')}${button('theme', 'theme', 'Switc
   const turned = new Set<string>();
   const render = (refit = true) => {
     drawn = draw.draw(model, state());
-    if (!turned.has(model.id)) {
+    const first = `${model.id} ${state().metro}`;
+    if (!turned.has(first)) {
       // First view of this workflow: keep the direction that shows it larger.
-      turned.add(model.id);
+      turned.add(first);
       const scale = (d: { width: number; height: number }) => Math.min(1.15, canvas.clientWidth / d.width, canvas.clientHeight / d.height);
-      const other = draw.draw(model, { ...state(), vertical: true });
+      const other = draw.draw(model, { ...state(), vertical: !state().vertical });
       if (scale(other) > scale(drawn) * 1.1) {
-        state().vertical = true;
+        state().vertical = !state().vertical;
         drawn = other;
       }
     }
+    legend();
+    document.body.classList.toggle('metro', state().metro);
+    $('shortcuts').checked = state().shortcuts;
     diagram.innerHTML = `<g>${drawn.body}</g>`;
     $('split').checked = state().split;
     $('labels').checked = state().labels;
@@ -375,7 +412,10 @@ ${button('svg', 'download', 'Download as SVG')}${button('theme', 'theme', 'Switc
   };
 
   const css = [...document.styleSheets].flatMap((s: any) => [...s.cssRules]).map((r: any) => r.cssText).filter((t: string) => t.startsWith('.wdk')).join('\n');
+  const view = (metro: boolean) => { states.forEach(s => { s.metro = metro; }); render(); };
   const actions: { [name: string]: (target: any) => void } = {
+    cards: () => view(false),
+    metro: () => view(true),
     fit,
     in: () => zoomBy(1.25),
     out: () => zoomBy(0.8),
@@ -391,7 +431,7 @@ ${button('svg', 'download', 'Download as SVG')}${button('theme', 'theme', 'Switc
     },
     svg: () => {
       const isDark = window.getComputedStyle(document.documentElement).colorScheme === 'dark';
-      const { width, height, body } = drawn;
+      const { width, height, body } = legendInside(draw, drawn);
       const file = `<svg xmlns="http://www.w3.org/2000/svg" class="wdk" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><style>.wdk{${isDark ? draw.dark : draw.light}}${css}</style><rect width="100%" height="100%" fill="var(--bg)"/>${body}</svg>`;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([file], { type: 'image/svg+xml' }));
@@ -406,7 +446,7 @@ ${button('svg', 'download', 'Download as SVG')}${button('theme', 'theme', 'Switc
 
   let moved = false;
   document.addEventListener('click', (event: any) => {
-    const target = event.target.closest('[data-toggle],[data-action],[data-go],[data-open],.node,.title');
+    const target = event.target.closest('#legend [data-line],[data-toggle],[data-action],[data-go],[data-open],.node,.title');
     if (!target) {
       if (event.target.closest('#canvas') && !moved) {
         select(undefined);
@@ -417,7 +457,9 @@ ${button('svg', 'download', 'Download as SVG')}${button('theme', 'theme', 'Switc
     if (go || open) {
       event.preventDefault();
     }
-    if (group) {
+    if (target.dataset.line && target.closest('#legend')) {
+      solo(target.dataset.line);
+    } else if (group) {
       toggle(group);
     } else if (action) {
       actions[action](target);
@@ -465,6 +507,7 @@ ${button('svg', 'download', 'Download as SVG')}${button('theme', 'theme', 'Switc
   });
   window.addEventListener('pointerup', () => { drag = undefined; canvas.classList.remove('dragging'); });
   $('search').addEventListener('input', navigation);
+  $('shortcuts').addEventListener('change', (event: any) => { state().shortcuts = event.target.checked; render(); });
   $('split').addEventListener('change', (event: any) => { state().split = event.target.checked; render(); });
   $('labels').addEventListener('change', (event: any) => { state().labels = event.target.checked; render(); });
   document.addEventListener('keydown', (event: any) => {
@@ -484,6 +527,8 @@ ${button('svg', 'download', 'Download as SVG')}${button('theme', 'theme', 'Switc
       $('search').focus();
     } else if (event.key === 'f') {
       fit();
+    } else if (event.key === 'm') {
+      view(!state().metro);
     } else if (event.key === 'd') {
       actions.turn(undefined);
     } else if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('.node')) {
@@ -541,6 +586,12 @@ main.dragging{cursor:grabbing}#diagram{width:100%;height:100%;display:block}
 .wdk .focus .edge.on path:not(.hit),.wdk .edge:hover path:not(.hit){stroke:var(--accent)}.wdk .focus .edge.on .tip,.wdk .edge:hover .tip{fill:var(--accent)}
 .zoom{position:absolute;right:14px;bottom:14px;display:grid;gap:6px}
 .legend{position:absolute;left:14px;bottom:14px;display:flex;gap:16px;padding:7px 12px;font-size:11.5px;color:var(--ink-2);background:var(--card);border:1px solid var(--line);border-radius:8px}
+.solo .line:not(.lit){opacity:.12}.solo .station:not(.lit),.solo .depot{opacity:.25}
+.focus .edge.rail:not(.on){opacity:.12}
+.views{display:flex}.views button{padding:0 12px}.views button:first-child{border-radius:8px 0 0 8px;border-right:0}.views button:last-child{border-radius:0 8px 8px 0}
+body:not(.metro) .views [data-action=cards],.metro .views [data-action=metro]{background:var(--accent-bg);color:var(--accent)}
+.metro .card-only,body:not(.metro) .metro-only{display:none}
+.legend{flex-wrap:wrap;max-width:calc(100% - 80px);gap:6px 16px}.legend button{display:flex;align-items:center;gap:7px;height:auto;padding:0;border:0;background:none;color:inherit}.legend button i{border-top-width:5px;border-radius:3px}.legend button.on{color:var(--accent);font-weight:600}
 .legend span{display:flex;align-items:center;gap:7px}.legend i{display:block;width:18px;border-top:2px solid var(--edge)}.legend .soft{border-color:var(--edge-soft)}
 .legend .stack,.legend .dashed{width:15px;height:11px;border:1px solid var(--ink-2);border-radius:3px}.legend .stack{box-shadow:2px 2px 0 -.5px var(--card),2px 2px 0 .5px var(--ink-2)}.legend .dashed{border-style:dashed}
 .head{display:flex;gap:12px;align-items:center;margin-bottom:12px}.head>div{flex:1;min-width:0}.head .mark{width:42px;height:42px}.head button{align-self:start;border:0}

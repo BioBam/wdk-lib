@@ -36,6 +36,7 @@ export class Input extends LinkableConstruct {
     newInput._separate = input._separate;
     newInput._separator = input._separator;
     newInput._valueFrom = input._valueFrom;
+    newInput._secondaryFiles = input._secondaryFiles;
     return newInput;
   }
 
@@ -49,6 +50,7 @@ export class Input extends LinkableConstruct {
     newInput._optional = input.optional;
     newInput._defaultValue = input._defaultValue;
     newInput._doc = input._doc;
+    newInput._secondaryFiles = input._secondaryFiles;
     input.linkTo(newInput);
     return newInput;
   }
@@ -239,6 +241,12 @@ export class Input extends LinkableConstruct {
 
   private _doc?: string;
   private _label?: string;
+
+  /**
+   * Files that have to come next to this one, such as the index of a BAM file. Only set for imported CWL.
+   * @internal
+   */
+  _secondaryFiles?: any[];
 
   // Private constructor
   private constructor(scope: StepConstruct, id: string,
@@ -650,10 +658,8 @@ export class Input extends LinkableConstruct {
     let typeToAssign: InputType | InputTypeArray;
     if (this.optional) {
       if (Array.isArray(this._parameterType)) {
-        typeToAssign = this._parameterType;
         // for each element in the array, clean the binding
-        typeToAssign = typeToAssign.map(this.cleanParameterTypeBinding);
-        typeToAssign.push('null');
+        typeToAssign = [...this._parameterType.map(t => this.cleanParameterTypeBinding(t)), 'null'];
       } else {
         typeToAssign = this.cleanParameterTypeBinding(this._parameterType);
         typeToAssign = ['null', typeToAssign];
@@ -661,7 +667,7 @@ export class Input extends LinkableConstruct {
     } else {
       // also clean the binding when it's not optional.
       if (Array.isArray(this._parameterType)) {
-        typeToAssign = this._parameterType.map(this.cleanParameterTypeBinding);
+        typeToAssign = this._parameterType.map(t => this.cleanParameterTypeBinding(t));
       } else {
         typeToAssign = this.cleanParameterTypeBinding(this._parameterType);
       }
@@ -677,6 +683,9 @@ export class Input extends LinkableConstruct {
     if (this._defaultValue !== undefined) {
       wip.default_ = this._defaultValue;
     }
+    if (this._secondaryFiles) {
+      wip.secondaryFiles = this._secondaryFiles;
+    }
 
     return wip;
   }
@@ -687,8 +696,7 @@ export class Input extends LinkableConstruct {
     let typeToAssign: InputType | InputTypeArray;
     if (this.optional) {
       if (Array.isArray(this._parameterType)) {
-        typeToAssign = this._parameterType;
-        typeToAssign.push('null');
+        typeToAssign = [...this._parameterType, 'null'];
       } else {
         typeToAssign = ['null', this._parameterType];
       }

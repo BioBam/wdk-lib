@@ -7,6 +7,14 @@ export type OutputTypes = OutputType | OutputTypeArray;
 
 export class TypeOut {
 
+  /**
+   * A type as the CWL classes describe it.
+   * @internal
+   */
+  static _of(type: OutputTypes): TypeOut {
+    return new TypeOut(type);
+  }
+
   ///////////// BASIC TYPES /////////////
 
   /**

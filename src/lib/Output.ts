@@ -40,6 +40,7 @@ export class Output extends LinkableConstruct implements IMappable {
     const newOutput = new Output(scope, newId, linkedOutput._parameterType);
     newOutput.linkTo(linkedOutput);
     newOutput.makeOptional(linkedOutput._optional);
+    newOutput._secondaryFiles = linkedOutput._secondaryFiles;
     return newOutput;
   }
 
@@ -192,6 +193,12 @@ export class Output extends LinkableConstruct implements IMappable {
    * @internal
    */
   protected _optional: boolean;
+
+  /**
+   * Files that come next to this one, such as the index of a BAM file. Only set for imported CWL.
+   * @internal
+   */
+  _secondaryFiles?: any[];
 
   private constructor(scope: StepConstruct, id: string, type: OutputType | OutputTypeArray) {
     super(scope, Construct._parameterNodeId(scope, id, Output, 'output'));
@@ -355,8 +362,7 @@ export class Output extends LinkableConstruct implements IMappable {
     let typeToAssign: OutputType | OutputTypeArray;
     if (this._optional) {
       if (Array.isArray(this._parameterType)) {
-        typeToAssign = this._parameterType;
-        typeToAssign.push('null');
+        typeToAssign = [...this._parameterType, 'null'];
       } else {
         typeToAssign = ['null', this._parameterType];
       }
@@ -390,7 +396,9 @@ export class Output extends LinkableConstruct implements IMappable {
       }
     }
 
-    // wop.
+    if (this._secondaryFiles) {
+      wop.secondaryFiles = this._secondaryFiles;
+    }
     return wop;
   }
 
@@ -399,8 +407,7 @@ export class Output extends LinkableConstruct implements IMappable {
     let typeToAssign: OutputType | OutputTypeArray;
     if (this._optional) {
       if (Array.isArray(this._parameterType)) {
-        typeToAssign = this._parameterType;
-        typeToAssign.push('null');
+        typeToAssign = [...this._parameterType, 'null'];
       } else {
         typeToAssign = ['null', this._parameterType];
       }
@@ -431,8 +438,7 @@ export class Output extends LinkableConstruct implements IMappable {
     let typeToAssign: OutputType | OutputTypeArray;
     if (this._optional) {
       if (Array.isArray(this._parameterType)) {
-        typeToAssign = this._parameterType;
-        typeToAssign.push('null');
+        typeToAssign = [...this._parameterType, 'null'];
       } else {
         typeToAssign = ['null', this._parameterType];
       }

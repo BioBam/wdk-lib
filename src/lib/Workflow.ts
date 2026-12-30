@@ -8,6 +8,7 @@ import { IMappable } from './IMappable';
 import { Input } from './Input';
 import { IStep } from './IStep';
 import { IWorkflowProps } from './IWorkflowProps';
+import { checkLinks } from './LinkCheck';
 import { Output } from './Output';
 import { Requirement } from './Requirement';
 import { StepConstruct } from './StepConstruct';
@@ -98,6 +99,20 @@ export class Workflow extends StepConstruct implements IMappable, IWorkflow {
     const data = this._toCwlObject().save(false, '', false);
     Requirement.enrichCwlDocument(data);
     return data;
+  }
+
+  /**
+   * Compares both ends of every connection, in the sub-workflows as well.
+   *
+   * It finds inputs without a value, a list where one file is expected (or the
+   * other way round), values that may be missing, and files that should come
+   * with another one. Nothing is checked unless this is called.
+   *
+   * @returns one line per problem, starting with `error` (never works) or
+   * `warning` (depends on the run). Empty if there are none.
+   */
+  checkLinks(): string[] {
+    return checkLinks(this.toMap()).map(p => `${p.level}: ${p.target}: ${p.message}`);
   }
 
   serialize(dirPath: string): SynthFiles {

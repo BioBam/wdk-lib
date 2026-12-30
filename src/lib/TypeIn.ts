@@ -22,6 +22,14 @@ export type InputTypes = InputType | InputTypeArray;
 
 export class TypeIn {
 
+  /**
+   * A type as the CWL classes describe it.
+   * @internal
+   */
+  static _of(type: InputTypes): TypeIn {
+    return new TypeIn(type);
+  }
+
   ///////////// BASIC TYPES /////////////
 
   /**

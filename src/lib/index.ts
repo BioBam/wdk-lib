@@ -12,6 +12,7 @@ export {
 export * from './App';
 export * from './BasicT';
 export * from './Conditional';
+export * from './CwlStep';
 export * from './ConstructCompat';
 export * from './Constructs';
 export * from './ExpressionTool';

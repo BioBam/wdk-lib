@@ -1,7 +1,19 @@
+// * Re-export constructs library classes and interfaces for JSII compatibility
+export {
+  Construct,
+  IConstruct,
+  Node,
+  IDependable,
+  ConstructOrder,
+  MetadataEntry,
+  MetadataOptions,
+  IValidation,
+} from 'constructs';
+
 export * from './App';
 export * from './BasicT';
 export * from './Conditional';
-export * from './Construct';
+export * from './ConstructCompat';
 export * from './Constructs';
 export * from './ExpressionTool';
 export * from './ILinkable';
@@ -29,6 +41,7 @@ export * from './TypeOut';
 export * from './Value';
 export * from './WdkUtils';
 export * from './Workflow';
+export * from './WorkflowGraph';
 export * from './WorkflowValues';
 
 export * from './l2';

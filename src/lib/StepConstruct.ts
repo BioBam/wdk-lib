@@ -1,6 +1,6 @@
 import { CommandLineTool, ExpressionTool, Operation, Workflow } from 'cwl-ts-auto';
 import { Conditional } from './Conditional';
-import { Construct } from './Construct';
+import { Construct } from './ConstructCompat';
 import { Input } from './Input';
 import { IStep } from './IStep';
 import { Output } from './Output';
@@ -18,6 +18,17 @@ export abstract class StepConstruct extends Construct implements IStep {
 
   constructor(scope: StepConstruct, id: string) {
     super(scope, id);
+  }
+
+  /**
+   * Explicitly declare id getter/setter to satisfy interface requirements for JSII
+   */
+  public get id(): string {
+    return super.id;
+  }
+
+  public set id(newID: string) {
+    super.id = newID;
   }
 
   abstract hasSteps(): boolean;

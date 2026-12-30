@@ -1,5 +1,5 @@
 import * as cwl from 'cwl-ts-auto';
-import { Construct } from './Construct';
+import { Construct } from './ConstructCompat';
 import { ILinkable, InputType, InputTypeArray } from './ILinkable';
 
 export enum PickValueMethod {
@@ -48,6 +48,25 @@ export abstract class LinkableConstruct extends Construct implements ILinkable {
   }
 
   /**
+   * Get the parent construct scope.
+   * @returns the parent construct or undefined if this is the root
+   */
+  public get scope(): Construct | undefined {
+    return this.node.scope as Construct | undefined;
+  }
+
+  /**
+   * Explicitly declare id getter/setter to satisfy interface requirements for JSII
+   */
+  public get id(): string {
+    return super.id;
+  }
+
+  public set id(newID: string) {
+    super.id = newID;
+  }
+
+  /**
    * @internal
    */
   abstract _toCwlObject(): any;
@@ -73,6 +92,11 @@ export abstract class LinkableConstruct extends Construct implements ILinkable {
     // }
     this._links.push(linkInput);
     linkInput._addReferencedIn(this);
+    // Also record the link in the construct tree, so that tools reading
+    // `node.dependencies` (graphs, diagram plugins) see the data flow.
+    if (Construct.isConstruct(linkInput)) {
+      this.node.addDependency(linkInput);
+    }
     return this;
   }
 

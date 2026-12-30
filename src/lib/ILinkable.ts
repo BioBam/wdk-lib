@@ -1,5 +1,5 @@
 import { CommandInputArraySchema, CommandInputEnumSchema, CommandInputRecordSchema, CommandOutputArraySchema, CommandOutputEnumSchema, CommandOutputRecordSchema, CWLType, stderr, stdin, stdout } from 'cwl-ts-auto';
-import { Construct } from './Construct';
+import { Construct } from './ConstructCompat';
 import { PickValueMethod } from './LinkableConstruct';
 
 

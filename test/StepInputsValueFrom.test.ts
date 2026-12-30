@@ -37,7 +37,8 @@ describe('StepInputsValueFrom', () => {
     test('should create new instance via static for method', () => {
       const instance = StepInputsValue.for(scope, step);
       expect(instance).toBeInstanceOf(StepInputsValue);
-      expect(instance.id).toBe('testStep_stepInputsValueFrom');
+      // A second instance on the same step gets a deterministic suffix
+      expect(instance.id).toBe('testStep_stepInputsValueFrom_2');
     });
   });
 

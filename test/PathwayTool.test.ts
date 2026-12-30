@@ -1,6 +1,6 @@
 import { PathwayLoadExpressionTool } from '../src/examples/PathwayExpressionTool';
 import { PathwayWorkflow } from '../src/examples/PathwayWorkflow';
-import { Construct } from '../src/lib/Construct';
+import { Construct } from '../src/lib/ConstructCompat';
 
 describe('PathwayLoadExpressionTool YAML output', () => {
   it('should generate correct YAML and have no git differences', () => {
@@ -14,8 +14,8 @@ describe('PathwayLoadExpressionTool YAML output', () => {
       };
     };
 
-    // Create the root construct instance with null as its scope.
-    const rootConstruct = new Construct(null as any, 'root');
+    // Create the root construct instance
+    const rootConstruct = new Construct('root');
 
     // Instantiate the PathwayLoadExpressionTool with the root construct.
     // const pathwayTool = new PathwayLoadExpressionTool(rootConstruct, 'unique-id');

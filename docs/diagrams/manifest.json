@@ -1,0 +1,21 @@
+{
+  "outdir": "docs/diagrams",
+  "workflows": [
+    {
+      "id": "rnaseq",
+      "files": [
+        "docs/diagrams/rnaseq/rnaseq.w.cwl",
+        "docs/diagrams/rnaseq/rnaseq.graph.md",
+        "docs/diagrams/rnaseq/rnaseq.graph.dot"
+      ]
+    },
+    {
+      "id": "cdhit",
+      "files": [
+        "docs/diagrams/cdhit/cdhit.w.cwl",
+        "docs/diagrams/cdhit/cdhit.graph.md",
+        "docs/diagrams/cdhit/cdhit.graph.dot"
+      ]
+    }
+  ]
+}

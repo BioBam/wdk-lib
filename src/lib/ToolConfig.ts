@@ -1,12 +1,16 @@
 import { Constants } from './Constants';
-import { Construct } from './Construct';
+import { Construct } from './ConstructCompat';
 import { StepConstruct } from './StepConstruct';
 
 export class ToolConfig extends Construct {
 
   // Static factory method
   public static basic(scope: StepConstruct): ToolConfig {
-    let tp = new ToolConfig(scope, 'fromBasic');
+    // Check if config already exists
+    if (scope.config) {
+      return scope.config;
+    }
+    let tp = new ToolConfig(scope, `${scope.id}-config`);
     scope.config = tp;
     return tp;
   }

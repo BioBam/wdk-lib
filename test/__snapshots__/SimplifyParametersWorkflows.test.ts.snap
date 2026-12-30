@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
 exports[`Reference Deep Parameters Link deep tool output to deep tool input 1`] = `
 {
@@ -108,13 +108,13 @@ exports[`Reference Deep Parameters Link deep tool output to other upper tool and
   "outputs": [
     {
       "id": "workflowOutputFile",
-      "outputSource": "swa/tool-a.fileOut",
+      "outputSource": "swa1/tool-a.fileOut",
       "type": "File",
     },
   ],
   "steps": [
     {
-      "id": "swa",
+      "id": "swa1",
       "in": [],
       "out": [
         "tool-a.fileOut",
@@ -122,7 +122,7 @@ exports[`Reference Deep Parameters Link deep tool output to other upper tool and
       "run": {
         "class": "Workflow",
         "cwlVersion": "v1.2",
-        "id": "swa",
+        "id": "swa1",
         "inputs": [],
         "outputs": [
           {
@@ -155,18 +155,18 @@ exports[`Reference Deep Parameters Link deep tool output to other upper tool and
       },
     },
     {
-      "id": "tb",
+      "id": "tb1",
       "in": [
         {
           "id": "fileIn",
-          "source": "swa/tool-a.fileOut",
+          "source": "swa1/tool-a.fileOut",
         },
       ],
       "out": [],
       "run": {
         "class": "CommandLineTool",
         "cwlVersion": "v1.2",
-        "id": "tb",
+        "id": "tb1",
         "inputs": [
           {
             "id": "fileIn",

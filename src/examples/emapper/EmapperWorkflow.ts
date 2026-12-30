@@ -1,5 +1,5 @@
 import { Input, Output, Requirement, TypeIn, Workflow } from '../../lib';
-import { Construct } from '../../lib/Construct';
+import { Construct } from '../../lib/ConstructCompat';
 // TODO: Create these classes based on Java implementations
 // import { EmapperService } from "./EmapperService";
 // import { EmapperReportWdkFI } from "./EmapperReportWdkFI";

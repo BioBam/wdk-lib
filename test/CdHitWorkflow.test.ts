@@ -1,11 +1,11 @@
 import { CdHitWorkflow } from '../src/examples/CdHitWorkflowShort2'; // Adjust this import as needed
-import { Construct } from '../src/lib/Construct';
+import { Construct } from '../src/lib/ConstructCompat';
 
 describe('CdHitWorkflow YAML output', () => {
   it('should generate correct YAML and have no git differences', () => {
 
-    // Create the root construct instance with null as its scope.
-    const rootConstruct = new Construct(null as any, 'root');
+    // Create the root construct instance
+    const rootConstruct = new Construct('root');
 
     // Instantiate the CdHitWorkflow with the root construct.
 

@@ -1,4 +1,4 @@
-import { Construct } from './Construct';
+import { Construct } from './ConstructCompat';
 import { Input } from './Input';
 import { IStep } from './IStep';
 import { Requirement } from './Requirement';
@@ -40,7 +40,7 @@ export class StepInputsValue extends Construct {
   private readonly _workflow: Workflow;
 
   private constructor(scope: Construct, step: IStep, workflow: Workflow) {
-    super(scope, step.id + '_stepInputsValueFrom');
+    super(scope, Construct._uniqueChildId(scope, `${step.id}_stepInputsValueFrom`));
     this._step = step;
     this._workflow = workflow;
   }

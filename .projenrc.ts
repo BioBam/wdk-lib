@@ -22,9 +22,11 @@ const project = new cdk.JsiiProject({
     mavenRepositoryUrl: 'https://maven.pkg.github.com/biobam/wdk-lib',
   },
 
-  deps: [], /* Runtime dependencies of this module. */
+  deps: ['cwl-ts-auto', 'js-yaml'], /* Runtime dependencies of this module. */
   // description: undefined,  /* The description is just a string that helps people understand the purpose of the package. */
   devDeps: ['@types/js-yaml'], /* Build dependencies for this module. */
+  peerDeps: ['constructs'], /* Peer dependencies of this module. */
+  bundledDeps: ['cwl-ts-auto', 'js-yaml'], /* Dependencies to bundle with this module. */
   // packageName: undefined,  /* The "name" in package.json. */
 });
 
@@ -41,7 +43,4 @@ project.annotateGenerated(`/${mdApiJava}`);
 
 // -- end generate java API documentation
 
-project.addBundledDeps('cwl-ts-auto');
-// project.addPeerDeps('cwl-ts-auto');
-project.addBundledDeps('js-yaml');
 project.synth();

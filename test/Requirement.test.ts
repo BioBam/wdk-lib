@@ -1,4 +1,4 @@
-import { Construct } from '../src/lib/Construct';
+import { Construct } from '../src/lib/ConstructCompat';
 import { Constructs } from '../src/lib/Constructs';
 import { Requirement } from '../src/lib/Requirement';
 import { ToolRequirementType } from '../src/lib/ToolRequirementType';

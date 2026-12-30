@@ -1,4 +1,5 @@
 import * as cwl from 'cwl-ts-auto';
+import { Construct } from './ConstructCompat';
 import { ILinkable, OutputType, OutputTypeArray } from './ILinkable';
 import { IMappable } from './IMappable';
 import { Input } from './Input';
@@ -29,7 +30,9 @@ export class Output extends LinkableConstruct implements IMappable {
    * @returns A new instance of Output linked to the provided output.
    */
   static fromStepOutput(scope: StepConstruct, linkedOutput: Output): Output {
-    const newOutput = new Output(scope, linkedOutput.id, linkedOutput._parameterType);
+    // Same id as the linked output, suffixed only if the scope already uses it
+    const newId = Construct._uniqueChildId(scope, linkedOutput.id);
+    const newOutput = new Output(scope, newId, linkedOutput._parameterType);
     newOutput.linkTo(linkedOutput);
     newOutput.makeOptional(linkedOutput._optional);
     return newOutput;

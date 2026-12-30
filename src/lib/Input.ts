@@ -1,5 +1,5 @@
 import * as cwl from 'cwl-ts-auto';
-import { Construct } from './Construct';
+import { Construct } from './ConstructCompat';
 import { ILinkable, InputType, InputTypeArray } from './ILinkable';
 import { LinkableConstruct } from './LinkableConstruct';
 import { StepConstruct } from './StepConstruct';
@@ -25,7 +25,8 @@ export class Input extends LinkableConstruct {
    * @returns A new instance of Input configured as the same input, in the context of the new scope.
    */
   static copyInContext(scope: StepConstruct, input: Input) {
-    const newInput = new Input(scope, input.id, input._type);
+    // Same id as the step input, suffixed only if the scope already uses it
+    const newInput = new Input(scope, Construct._uniqueChildId(scope, input.id), input._type);
     // copy all the properties
     newInput._optional = input.optional;
     newInput._defaultValue = input._defaultValue;

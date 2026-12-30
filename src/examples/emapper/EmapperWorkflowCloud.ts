@@ -1,7 +1,7 @@
 import { EmapperPreFI } from './EmapperPreFI';
 import { EmapperWorkflow } from './EmapperWorkflow';
 import { Input, Output, Requirement, ToolConfig, Workflow } from '../../lib';
-import { Construct } from '../../lib/Construct';
+import { Construct } from '../../lib/ConstructCompat';
 
 export class EmapperWorkflowCloud extends Workflow {
 

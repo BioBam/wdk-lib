@@ -1,11 +1,11 @@
 import { Input, Output, PickValueMethod, Tool, Workflow } from '../src/lib';
-import { Constructs } from '../src/lib/Constructs';
+import { Construct } from '../src/lib/ConstructCompat';
 
 describe('Reference Deep Parameters', () => {
 
   it('Link top workflow input all the way into a deep Tool input, creating intermediate workflow input.', () => {
 
-    const root = Constructs.rootWorkflow();
+    const root = new Construct('test1');
     class ToolB extends Tool {
       public fileIn: Input;
       constructor(scope: Workflow, id: string) {
@@ -35,7 +35,7 @@ describe('Reference Deep Parameters', () => {
 
   it('Link top tool output to deep tool input', () => {
 
-    const root = Constructs.rootWorkflow();
+    const root = new Construct('test4');
 
     class ToolA extends Tool {
       public fileOut: Output;
@@ -76,7 +76,7 @@ describe('Reference Deep Parameters', () => {
 
   it('Link deep tool output to deep tool input', () => {
 
-    const root = Constructs.rootWorkflow();
+    const root = new Construct('test5');
 
     class ToolA extends Tool {
       public fileOut: Output;
@@ -124,7 +124,7 @@ describe('Reference Deep Parameters', () => {
 
   it('Link workflow output from deep tool output', () => {
 
-    const root = Constructs.rootWorkflow();
+    const root = new Construct('test6');
 
     class ToolA extends Tool {
       public fileOut: Output;
@@ -155,7 +155,7 @@ describe('Reference Deep Parameters', () => {
 
   it('Link deep tool output to other upper tool and workflow output.', () => {
 
-    const root = Constructs.rootWorkflow();
+    const root = new Construct('test2');
 
     class ToolA extends Tool {
       public fileOut: Output;
@@ -185,10 +185,10 @@ describe('Reference Deep Parameters', () => {
     const w = new Workflow(root, 'top-workflow');
     let workflowOutputFile = Output.file(w, 'workflowOutputFile');
 
-    const wa = new MyWorkflowA(w, 'swa');
+    const wa = new MyWorkflowA(w, 'swa1');
     workflowOutputFile.linkTo(wa.ta.fileOut);
 
-    const tb = new ToolB(w, 'tb');
+    const tb = new ToolB(w, 'tb1');
     tb.fileIn.linkTo(wa.ta.fileOut);
 
     // Assert there are no differences
@@ -198,7 +198,7 @@ describe('Reference Deep Parameters', () => {
 
   it('Link tool input to pick the first available value between deep tool output and workflow input', () => {
 
-    const root = Constructs.rootWorkflow();
+    const root = new Construct('test3');
 
     class ToolA extends Tool {
       public fileOut: Output;

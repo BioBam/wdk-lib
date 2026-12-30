@@ -16,7 +16,7 @@ describe('Input Class', () => {
     it('should remove inputBinding from array type when creating input from step input', () => {
       // Create a workflow scope for the new input
       const childWorkflow = new Workflow(workflow, 'child-workflow');
-      const innerTool = new Tool(workflow, 'test-tool');
+      const innerTool = new Tool(workflow, 'inner-test-tool');
       // Create a string array input with binding in the tool
       const originalInput = Input.stringArray(innerTool, 'testStringArrayId');
       originalInput.withPrefix('--strings');

@@ -1,5 +1,5 @@
 import * as cwl from 'cwl-ts-auto';
-import { Construct } from './Construct';
+import { Construct } from './ConstructCompat';
 import { Input } from './Input';
 import { IStep } from './IStep';
 
@@ -12,7 +12,7 @@ export class Conditional extends Construct {
   private __expression: string | undefined;
 
   private constructor(scope: Construct) {
-    super(scope, '');
+    super(scope, 'conditional');
   }
 
   /**

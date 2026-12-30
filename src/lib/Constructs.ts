@@ -1,4 +1,4 @@
-import { Construct } from './Construct';
+import { Construct } from './ConstructCompat';
 import { Workflow } from './Workflow';
 
 /**
@@ -21,7 +21,7 @@ export class Constructs {
    * @returns a root Workflow
    */
   static rootWorkflowWithName(name: string): Workflow {
-    let w = new Construct(null as any, 'root') as Workflow;
+    let w = new Construct('root') as Workflow;
     return new Workflow(w, name);
   }
 
@@ -30,7 +30,7 @@ export class Constructs {
    * @returns a root Workflow
    */
   static rootWorkflow(): Workflow {
-    return new Construct(null as any, 'root') as Workflow;
+    return new Construct('root') as Workflow;
   }
 
   private constructor() { } // Prevent instantiation

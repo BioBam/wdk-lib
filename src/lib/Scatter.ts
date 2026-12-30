@@ -1,5 +1,5 @@
 import * as cwl from 'cwl-ts-auto';
-import { Construct } from './Construct';
+import { Construct } from './ConstructCompat';
 import { Input } from './Input';
 import { IStep } from './IStep';
 import { Requirement } from './Requirement';
@@ -65,9 +65,9 @@ export class Scatter extends Construct {
     // Ensure that the workflow supports scatter features
     Requirement.scatterFeature(scope);
 
-    // Create an array of input IDs for identification and processing
-    // const inputIds = input.map(i => i.id);
-    const inputIds = input.map(i => i._createMatchingScopeUpper(step).id);
+    // Create an array of input IDs for identification and processing.
+    // These are step input ids, as CWL expects in `scatter`, not construct paths.
+    const inputIds = input.map(i => i._createMatchingScopeUpper(step as unknown as Construct).id);
 
     // Return a new Scatter operation
     return new Scatter((step as unknown as Construct), inputIds, method);
@@ -80,7 +80,7 @@ export class Scatter extends Construct {
   readonly ids: string[];
 
   private constructor(scope: Construct, ids: string[], method: cwl.ScatterMethod) {
-    super(scope, '');
+    super(scope, 'scatter');
     this.ids = ids;
     this._method = method;
   }

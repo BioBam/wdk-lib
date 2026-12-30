@@ -1,5 +1,5 @@
 import * as cwl from 'cwl-ts-auto';
-import { Construct } from './Construct';
+import { Construct } from './ConstructCompat';
 import { ToolRequirementType } from './ToolRequirementType';
 
 
@@ -96,7 +96,7 @@ export class Requirement extends Construct {
   private _data: { [key: string]: any } = {};
 
   private constructor(scope: Construct, requirementType: string) {
-    super(scope, '');
+    super(scope, Construct._uniqueChildId(scope, requirementType));
     this._requirementType = requirementType;
   }
 

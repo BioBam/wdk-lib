@@ -10439,6 +10439,7 @@ const workflowSvgOptions: WorkflowSvgOptions = { ... }
 | --- | --- | --- |
 | <code><a href="#wdk-lib.WorkflowSvgOptions.property.dark">dark</a></code> | <code>boolean</code> | Use the dark colors. |
 | <code><a href="#wdk-lib.WorkflowSvgOptions.property.expandAll">expandAll</a></code> | <code>boolean</code> | Draw the content of every sub-workflow and service. |
+| <code><a href="#wdk-lib.WorkflowSvgOptions.property.metro">metro</a></code> | <code>boolean</code> | Draw a metro map: steps are stations, and each route through the workflow is a coloured line. |
 | <code><a href="#wdk-lib.WorkflowSvgOptions.property.vertical">vertical</a></code> | <code>boolean</code> | Draw the steps from top to bottom instead of left to right. |
 
 ---
@@ -10466,6 +10467,19 @@ public readonly expandAll: boolean;
 - *Default:* false
 
 Draw the content of every sub-workflow and service.
+
+---
+
+##### `metro`<sup>Optional</sup> <a name="metro" id="wdk-lib.WorkflowSvgOptions.property.metro"></a>
+
+```typescript
+public readonly metro: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Draw a metro map: steps are stations, and each route through the workflow is a coloured line.
 
 ---
 

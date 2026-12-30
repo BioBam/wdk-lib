@@ -10677,6 +10677,7 @@ import com.biobam.wdk.lib.WorkflowSvgOptions;
 WorkflowSvgOptions.builder()
 //  .dark(java.lang.Boolean)
 //  .expandAll(java.lang.Boolean)
+//  .metro(java.lang.Boolean)
 //  .vertical(java.lang.Boolean)
     .build();
 ```
@@ -10687,6 +10688,7 @@ WorkflowSvgOptions.builder()
 | --- | --- | --- |
 | <code><a href="#wdk-lib.WorkflowSvgOptions.property.dark">dark</a></code> | <code>java.lang.Boolean</code> | Use the dark colors. |
 | <code><a href="#wdk-lib.WorkflowSvgOptions.property.expandAll">expandAll</a></code> | <code>java.lang.Boolean</code> | Draw the content of every sub-workflow and service. |
+| <code><a href="#wdk-lib.WorkflowSvgOptions.property.metro">metro</a></code> | <code>java.lang.Boolean</code> | Draw a metro map: steps are stations, and each route through the workflow is a coloured line. |
 | <code><a href="#wdk-lib.WorkflowSvgOptions.property.vertical">vertical</a></code> | <code>java.lang.Boolean</code> | Draw the steps from top to bottom instead of left to right. |
 
 ---
@@ -10714,6 +10716,19 @@ public java.lang.Boolean getExpandAll();
 - *Default:* false
 
 Draw the content of every sub-workflow and service.
+
+---
+
+##### `metro`<sup>Optional</sup> <a name="metro" id="wdk-lib.WorkflowSvgOptions.property.metro"></a>
+
+```java
+public java.lang.Boolean getMetro();
+```
+
+- *Type:* java.lang.Boolean
+- *Default:* false
+
+Draw a metro map: steps are stations, and each route through the workflow is a coloured line.
 
 ---
 

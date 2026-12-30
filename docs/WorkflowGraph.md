@@ -48,8 +48,30 @@ published next to the CWL.
   parameters share one card, and so do files with the same origin or destination.
 - The address changes with the selection, so a link can point at a step.
 
+### Metro map
+
+**Metro** (or `m`) draws the workflow like the maps of the
+[nf-core](https://nf-co.re/docs/community/brand/workflow-schematics) pipelines:
+steps are stations and every route through the workflow is a coloured line. It
+shows the order of the steps and the alternative routes at a glance; the cards
+show the details.
+
+![The same workflow as a metro map](diagrams/metro.png)
+
+- The lines are worked out from the links: the longest route first, then one more
+  for each branch that is not on a line yet, up to eight. A line is named after
+  the step or sub-workflow that only it visits. Click its name to see it alone.
+- A link between two stations that a line already joins is left out, and the
+  legend says how many there are. **All links** draws them in grey.
+- Files wait at the first station that needs them. Other values are not drawn.
+- A purple station is a sub-workflow, a small one an expression, a dashed one is
+  conditional and a double ring runs once per item.
+
+`graph.toSvg({ metro: true })` writes the map as a picture, with its legend.
+
 Shortcuts: `/` searches steps, files and images, `f` fits the diagram to the
-window, `d` changes its direction, and `Esc` clears the selection.
+window, `d` changes its direction, `m` switches between cards and metro, and
+`Esc` clears the selection.
 
 ## Reading a diagram
 

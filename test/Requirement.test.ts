@@ -1,6 +1,10 @@
 import { Construct } from '../src/lib/ConstructCompat';
 import { Constructs } from '../src/lib/Constructs';
-import { Requirement } from '../src/lib/Requirement';
+import {
+  DEFAULT_CUDA_COMPUTE_CAPABILITY,
+  DEFAULT_CUDA_DEVICE_COUNT_MIN,
+  Requirement,
+} from '../src/lib/Requirement';
 import { ToolRequirementType } from '../src/lib/ToolRequirementType';
 
 describe('Requirement Class', () => {
@@ -104,5 +108,79 @@ describe('Requirement Class', () => {
     envVarRequirement.addEnvVar(key, value);
 
     expect(envVarRequirement.toMap().envDef[key]).toBe(value);
+  });
+
+  it('should create a CUDA requirement with cwltool extension class', () => {
+    const req = Requirement.cuda(scope, {
+      cudaVersionMin: '12.2',
+      cudaComputeCapability: '7.5',
+      cudaDeviceCountMin: 1,
+    });
+
+    expect(req.requirementType).toEqual(ToolRequirementType.CUDA_REQUIREMENT);
+    expect(req.toMap()).toEqual({
+      class: 'cwltool:CUDARequirement',
+      cudaVersionMin: '12.2',
+      cudaComputeCapability: '7.5',
+      cudaDeviceCountMin: 1,
+    });
+  });
+
+  it('should apply cwltool-compatible defaults when CUDA fields are omitted', () => {
+    const req = Requirement.cuda(scope, {
+      cudaVersionMin: '12.1',
+    });
+
+    expect(req.toMap()).toEqual({
+      class: 'cwltool:CUDARequirement',
+      cudaVersionMin: '12.1',
+      cudaComputeCapability: DEFAULT_CUDA_COMPUTE_CAPABILITY,
+      cudaDeviceCountMin: DEFAULT_CUDA_DEVICE_COUNT_MIN,
+    });
+  });
+
+  it('should inject cwltool namespace when enriching a CWL document', () => {
+    const doc: { [key: string]: any } = {
+      class: 'CommandLineTool',
+      requirements: [
+        {
+          class: 'cwltool:CUDARequirement',
+          cudaVersionMin: '12.2',
+          cudaDeviceCountMin: 1,
+        },
+      ],
+    };
+
+    Requirement.enrichCwlDocument(doc);
+
+    expect(doc.$namespaces).toEqual({
+      cwltool: 'http://commonwl.org/cwltool#',
+    });
+  });
+
+  it('should inject cwltool namespace into embedded workflow step runs', () => {
+    const doc: { [key: string]: any } = {
+      class: 'Workflow',
+      steps: [
+        {
+          run: {
+            class: 'CommandLineTool',
+            requirements: [
+              {
+                class: 'cwltool:CUDARequirement',
+                cudaVersionMin: '11.4',
+                cudaDeviceCountMin: 1,
+              },
+            ],
+          },
+        },
+      ],
+    };
+
+    Requirement.enrichCwlDocument(doc);
+
+    expect(doc.steps[0].run.$namespaces).toEqual({
+      cwltool: 'http://commonwl.org/cwltool#',
+    });
   });
 });

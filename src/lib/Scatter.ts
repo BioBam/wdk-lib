@@ -80,7 +80,7 @@ export class Scatter extends Construct {
   readonly ids: string[];
 
   private constructor(scope: Construct, ids: string[], method: cwl.ScatterMethod) {
-    super(scope, 'scatter');
+    super(scope, Construct._uniqueChildId(scope, 'scatter'));
     this.ids = ids;
     this._method = method;
   }

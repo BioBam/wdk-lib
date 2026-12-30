@@ -18,6 +18,11 @@ import { TypeOut } from './TypeOut';
  *                    .withGlob('*.txt')
  *                    .loadContents()
  *                    .outputEval('$(self[0].contents)');
+ *
+ * // * Also supports multiple glob patterns:
+ * const outputFiles = Output.fileArray(root, 'outputFiles')
+ *                           .withGlob(['*.txt', '*.log'])
+ *                           .loadContents();
  */
 export class Output extends LinkableConstruct implements IMappable {
 
@@ -31,7 +36,7 @@ export class Output extends LinkableConstruct implements IMappable {
    */
   static fromStepOutput(scope: StepConstruct, linkedOutput: Output): Output {
     // Same id as the linked output, suffixed only if the scope already uses it
-    const newId = Construct._uniqueChildId(scope, linkedOutput.id);
+    const newId = Construct._uniqueChildId(scope, linkedOutput.id, Output);
     const newOutput = new Output(scope, newId, linkedOutput._parameterType);
     newOutput.linkTo(linkedOutput);
     newOutput.makeOptional(linkedOutput._optional);
@@ -180,7 +185,7 @@ export class Output extends LinkableConstruct implements IMappable {
   protected _parameterType: OutputType | OutputTypeArray;
   private _psc: StepClass;
 
-  private _glob: string | null = null;
+  private _glob: string | string[] | null = null;
   private _loadContents: boolean = false;
   private _outputEval: string | undefined;
   /**
@@ -189,7 +194,8 @@ export class Output extends LinkableConstruct implements IMappable {
   protected _optional: boolean;
 
   private constructor(scope: StepConstruct, id: string, type: OutputType | OutputTypeArray) {
-    super(scope, id);
+    super(scope, Construct._parameterNodeId(scope, id, Output, 'output'));
+    this.id = id;
     this._psc = scope.stepClass;
     this._parameterType = type;
     this._optional = false;
@@ -293,10 +299,10 @@ export class Output extends LinkableConstruct implements IMappable {
   /**
    * Specifies a glob pattern to locate output files.
    *
-   * @param glob The glob pattern.
+   * @param glob The glob pattern(s). Can be a single string or an array of strings for multiple patterns.
    * @returns The current instance for chaining method calls.
    */
-  withGlob(glob: string): this {
+  withGlob(glob: string | string[]): this {
     this._glob = glob;
     return this;
   }

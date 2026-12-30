@@ -26,7 +26,7 @@ export class Input extends LinkableConstruct {
    */
   static copyInContext(scope: StepConstruct, input: Input) {
     // Same id as the step input, suffixed only if the scope already uses it
-    const newInput = new Input(scope, Construct._uniqueChildId(scope, input.id), input._type);
+    const newInput = new Input(scope, Construct._uniqueChildId(scope, input.id, Input), input._type);
     // copy all the properties
     newInput._optional = input.optional;
     newInput._defaultValue = input._defaultValue;
@@ -44,7 +44,8 @@ export class Input extends LinkableConstruct {
    * It also copies the default value, the optional flag, and the doc.
    */
   static fromStepInput(scope: StepConstruct, input: Input): Input {
-    const newInput = new Input(scope, input.id, input._type);
+    // Same id as the step input, suffixed only if the scope already has such an input
+    const newInput = new Input(scope, Construct._uniqueChildId(scope, input.id, Input), input._type);
     newInput._optional = input.optional;
     newInput._defaultValue = input._defaultValue;
     newInput._doc = input._doc;
@@ -242,7 +243,8 @@ export class Input extends LinkableConstruct {
   // Private constructor
   private constructor(scope: StepConstruct, id: string,
     type: InputType | InputTypeArray) {
-    super(scope, id);
+    super(scope, Construct._parameterNodeId(scope, id, Input, 'input'));
+    this.id = id;
     this._psc = scope.stepClass;
     this._optional = false;
     this._parameterType = type;

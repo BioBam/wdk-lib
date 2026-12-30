@@ -3,6 +3,144 @@
 
 ## Structs <a name="Structs" id="Structs"></a>
 
+### AppProps <a name="AppProps" id="wdk-lib.AppProps"></a>
+
+Configuration for the App.
+
+#### Initializer <a name="Initializer" id="wdk-lib.AppProps.Initializer"></a>
+
+```java
+import com.biobam.wdk.lib.AppProps;
+
+AppProps.builder()
+//  .defaultRegistry(java.lang.String)
+//  .defaultResources(RequirementProps)
+//  .outdir(java.lang.String)
+    .build();
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#wdk-lib.AppProps.property.defaultRegistry">defaultRegistry</a></code> | <code>java.lang.String</code> | *No description.* |
+| <code><a href="#wdk-lib.AppProps.property.defaultResources">defaultResources</a></code> | <code><a href="#wdk-lib.RequirementProps">RequirementProps</a></code> | *No description.* |
+| <code><a href="#wdk-lib.AppProps.property.outdir">outdir</a></code> | <code>java.lang.String</code> | *No description.* |
+
+---
+
+##### `defaultRegistry`<sup>Optional</sup> <a name="defaultRegistry" id="wdk-lib.AppProps.property.defaultRegistry"></a>
+
+```java
+public java.lang.String getDefaultRegistry();
+```
+
+- *Type:* java.lang.String
+
+---
+
+##### `defaultResources`<sup>Optional</sup> <a name="defaultResources" id="wdk-lib.AppProps.property.defaultResources"></a>
+
+```java
+public RequirementProps getDefaultResources();
+```
+
+- *Type:* <a href="#wdk-lib.RequirementProps">RequirementProps</a>
+
+---
+
+##### `outdir`<sup>Optional</sup> <a name="outdir" id="wdk-lib.AppProps.property.outdir"></a>
+
+```java
+public java.lang.String getOutdir();
+```
+
+- *Type:* java.lang.String
+
+---
+
+### CudaRequirementProps <a name="CudaRequirementProps" id="wdk-lib.CudaRequirementProps"></a>
+
+#### Initializer <a name="Initializer" id="wdk-lib.CudaRequirementProps.Initializer"></a>
+
+```java
+import com.biobam.wdk.lib.CudaRequirementProps;
+
+CudaRequirementProps.builder()
+    .cudaVersionMin(java.lang.String)
+//  .cudaComputeCapability(java.lang.String)
+//  .cudaComputeCapability(java.util.List<java.lang.String>)
+//  .cudaDeviceCountMax(java.lang.String)
+//  .cudaDeviceCountMax(java.lang.Number)
+//  .cudaDeviceCountMin(java.lang.String)
+//  .cudaDeviceCountMin(java.lang.Number)
+    .build();
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#wdk-lib.CudaRequirementProps.property.cudaVersionMin">cudaVersionMin</a></code> | <code>java.lang.String</code> | Minimum CUDA version required, in X.Y format (e.g. "12.2"). |
+| <code><a href="#wdk-lib.CudaRequirementProps.property.cudaComputeCapability">cudaComputeCapability</a></code> | <code>java.lang.String OR java.util.List<java.lang.String></code> | Minimum CUDA compute capability (e.g. "7.5"), or a list of accepted values. |
+| <code><a href="#wdk-lib.CudaRequirementProps.property.cudaDeviceCountMax">cudaDeviceCountMax</a></code> | <code>java.lang.String OR java.lang.Number</code> | Maximum number of GPU devices to request. |
+| <code><a href="#wdk-lib.CudaRequirementProps.property.cudaDeviceCountMin">cudaDeviceCountMin</a></code> | <code>java.lang.String OR java.lang.Number</code> | Minimum number of GPU devices to request. |
+
+---
+
+##### `cudaVersionMin`<sup>Required</sup> <a name="cudaVersionMin" id="wdk-lib.CudaRequirementProps.property.cudaVersionMin"></a>
+
+```java
+public java.lang.String getCudaVersionMin();
+```
+
+- *Type:* java.lang.String
+
+Minimum CUDA version required, in X.Y format (e.g. "12.2").
+
+---
+
+##### `cudaComputeCapability`<sup>Optional</sup> <a name="cudaComputeCapability" id="wdk-lib.CudaRequirementProps.property.cudaComputeCapability"></a>
+
+```java
+public java.lang.Object getCudaComputeCapability();
+```
+
+- *Type:* java.lang.String OR java.util.List<java.lang.String>
+
+Minimum CUDA compute capability (e.g. "7.5"), or a list of accepted values.
+
+Defaults to {@link DEFAULT_CUDA_COMPUTE_CAPABILITY} when omitted so emitted
+CWL passes cwltool/Toil validation.
+
+---
+
+##### `cudaDeviceCountMax`<sup>Optional</sup> <a name="cudaDeviceCountMax" id="wdk-lib.CudaRequirementProps.property.cudaDeviceCountMax"></a>
+
+```java
+public java.lang.Object getCudaDeviceCountMax();
+```
+
+- *Type:* java.lang.String OR java.lang.Number
+
+Maximum number of GPU devices to request.
+
+---
+
+##### `cudaDeviceCountMin`<sup>Optional</sup> <a name="cudaDeviceCountMin" id="wdk-lib.CudaRequirementProps.property.cudaDeviceCountMin"></a>
+
+```java
+public java.lang.Object getCudaDeviceCountMin();
+```
+
+- *Type:* java.lang.String OR java.lang.Number
+
+Minimum number of GPU devices to request.
+
+Defaults to {@link DEFAULT_CUDA_DEVICE_COUNT_MIN} when omitted.
+
+---
+
 ### InputBinding <a name="InputBinding" id="wdk-lib.InputBinding"></a>
 
 #### Initializer <a name="Initializer" id="wdk-lib.InputBinding.Initializer"></a>
@@ -156,13 +294,21 @@ public java.lang.String getName();
 import com.biobam.wdk.lib.RequirementProps;
 
 RequirementProps.builder()
+//  .coresMax(java.lang.String)
 //  .coresMax(java.lang.Number)
+//  .coresMin(java.lang.String)
 //  .coresMin(java.lang.Number)
+//  .outdirMax(java.lang.String)
 //  .outdirMax(java.lang.Number)
+//  .outdirMin(java.lang.String)
 //  .outdirMin(java.lang.Number)
+//  .ramMax(java.lang.String)
 //  .ramMax(java.lang.Number)
+//  .ramMin(java.lang.String)
 //  .ramMin(java.lang.Number)
+//  .tmpdirMax(java.lang.String)
 //  .tmpdirMax(java.lang.Number)
+//  .tmpdirMin(java.lang.String)
 //  .tmpdirMin(java.lang.Number)
     .build();
 ```
@@ -171,24 +317,24 @@ RequirementProps.builder()
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#wdk-lib.RequirementProps.property.coresMax">coresMax</a></code> | <code>java.lang.Number</code> | Maximum reserved number of CPU cores. |
-| <code><a href="#wdk-lib.RequirementProps.property.coresMin">coresMin</a></code> | <code>java.lang.Number</code> | Minimum reserved number of CPU cores. |
-| <code><a href="#wdk-lib.RequirementProps.property.outdirMax">outdirMax</a></code> | <code>java.lang.Number</code> | Maximum reserved filesystem based storage for the designated output directory, in mebibytes (2**20). |
-| <code><a href="#wdk-lib.RequirementProps.property.outdirMin">outdirMin</a></code> | <code>java.lang.Number</code> | Minimum reserved filesystem based storage for the designated output directory, in mebibytes (2**20). |
-| <code><a href="#wdk-lib.RequirementProps.property.ramMax">ramMax</a></code> | <code>java.lang.Number</code> | Maximum reserved RAM in mebibytes (2**20). |
-| <code><a href="#wdk-lib.RequirementProps.property.ramMin">ramMin</a></code> | <code>java.lang.Number</code> | Minimum reserved RAM in mebibytes (2**20). |
-| <code><a href="#wdk-lib.RequirementProps.property.tmpdirMax">tmpdirMax</a></code> | <code>java.lang.Number</code> | Maximum reserved filesystem based storage for the designated temporary directory, in mebibytes (2**20). |
-| <code><a href="#wdk-lib.RequirementProps.property.tmpdirMin">tmpdirMin</a></code> | <code>java.lang.Number</code> | Minimum reserved filesystem based storage for the designated temporary directory, in mebibytes (2**20). |
+| <code><a href="#wdk-lib.RequirementProps.property.coresMax">coresMax</a></code> | <code>java.lang.String OR java.lang.Number</code> | Maximum reserved number of CPU cores. |
+| <code><a href="#wdk-lib.RequirementProps.property.coresMin">coresMin</a></code> | <code>java.lang.String OR java.lang.Number</code> | Minimum reserved number of CPU cores. |
+| <code><a href="#wdk-lib.RequirementProps.property.outdirMax">outdirMax</a></code> | <code>java.lang.String OR java.lang.Number</code> | Maximum reserved filesystem based storage for the designated output directory, in mebibytes (2**20). |
+| <code><a href="#wdk-lib.RequirementProps.property.outdirMin">outdirMin</a></code> | <code>java.lang.String OR java.lang.Number</code> | Minimum reserved filesystem based storage for the designated output directory, in mebibytes (2**20). |
+| <code><a href="#wdk-lib.RequirementProps.property.ramMax">ramMax</a></code> | <code>java.lang.String OR java.lang.Number</code> | Maximum reserved RAM in mebibytes (2**20). |
+| <code><a href="#wdk-lib.RequirementProps.property.ramMin">ramMin</a></code> | <code>java.lang.String OR java.lang.Number</code> | Minimum reserved RAM in mebibytes (2**20). |
+| <code><a href="#wdk-lib.RequirementProps.property.tmpdirMax">tmpdirMax</a></code> | <code>java.lang.String OR java.lang.Number</code> | Maximum reserved filesystem based storage for the designated temporary directory, in mebibytes (2**20). |
+| <code><a href="#wdk-lib.RequirementProps.property.tmpdirMin">tmpdirMin</a></code> | <code>java.lang.String OR java.lang.Number</code> | Minimum reserved filesystem based storage for the designated temporary directory, in mebibytes (2**20). |
 
 ---
 
 ##### `coresMax`<sup>Optional</sup> <a name="coresMax" id="wdk-lib.RequirementProps.property.coresMax"></a>
 
 ```java
-public java.lang.Number getCoresMax();
+public java.lang.Object getCoresMax();
 ```
 
-- *Type:* java.lang.Number
+- *Type:* java.lang.String OR java.lang.Number
 
 Maximum reserved number of CPU cores.
 
@@ -197,22 +343,25 @@ Maximum reserved number of CPU cores.
 ##### `coresMin`<sup>Optional</sup> <a name="coresMin" id="wdk-lib.RequirementProps.property.coresMin"></a>
 
 ```java
-public java.lang.Number getCoresMin();
+public java.lang.Object getCoresMin();
 ```
 
-- *Type:* java.lang.Number
+- *Type:* java.lang.String OR java.lang.Number
 
 Minimum reserved number of CPU cores.
+
+Accepts a CWL expression string (e.g. `$(inputs.computed_cores)`) for
+dynamic resource allocation.
 
 ---
 
 ##### `outdirMax`<sup>Optional</sup> <a name="outdirMax" id="wdk-lib.RequirementProps.property.outdirMax"></a>
 
 ```java
-public java.lang.Number getOutdirMax();
+public java.lang.Object getOutdirMax();
 ```
 
-- *Type:* java.lang.Number
+- *Type:* java.lang.String OR java.lang.Number
 
 Maximum reserved filesystem based storage for the designated output directory, in mebibytes (2**20).
 
@@ -221,10 +370,10 @@ Maximum reserved filesystem based storage for the designated output directory, i
 ##### `outdirMin`<sup>Optional</sup> <a name="outdirMin" id="wdk-lib.RequirementProps.property.outdirMin"></a>
 
 ```java
-public java.lang.Number getOutdirMin();
+public java.lang.Object getOutdirMin();
 ```
 
-- *Type:* java.lang.Number
+- *Type:* java.lang.String OR java.lang.Number
 
 Minimum reserved filesystem based storage for the designated output directory, in mebibytes (2**20).
 
@@ -233,10 +382,10 @@ Minimum reserved filesystem based storage for the designated output directory, i
 ##### `ramMax`<sup>Optional</sup> <a name="ramMax" id="wdk-lib.RequirementProps.property.ramMax"></a>
 
 ```java
-public java.lang.Number getRamMax();
+public java.lang.Object getRamMax();
 ```
 
-- *Type:* java.lang.Number
+- *Type:* java.lang.String OR java.lang.Number
 
 Maximum reserved RAM in mebibytes (2**20).
 
@@ -245,22 +394,25 @@ Maximum reserved RAM in mebibytes (2**20).
 ##### `ramMin`<sup>Optional</sup> <a name="ramMin" id="wdk-lib.RequirementProps.property.ramMin"></a>
 
 ```java
-public java.lang.Number getRamMin();
+public java.lang.Object getRamMin();
 ```
 
-- *Type:* java.lang.Number
+- *Type:* java.lang.String OR java.lang.Number
 
 Minimum reserved RAM in mebibytes (2**20).
+
+Accepts a CWL expression string (e.g. `$(inputs.computed_memory)`) for
+dynamic resource allocation.
 
 ---
 
 ##### `tmpdirMax`<sup>Optional</sup> <a name="tmpdirMax" id="wdk-lib.RequirementProps.property.tmpdirMax"></a>
 
 ```java
-public java.lang.Number getTmpdirMax();
+public java.lang.Object getTmpdirMax();
 ```
 
-- *Type:* java.lang.Number
+- *Type:* java.lang.String OR java.lang.Number
 
 Maximum reserved filesystem based storage for the designated temporary directory, in mebibytes (2**20).
 
@@ -269,10 +421,10 @@ Maximum reserved filesystem based storage for the designated temporary directory
 ##### `tmpdirMin`<sup>Optional</sup> <a name="tmpdirMin" id="wdk-lib.RequirementProps.property.tmpdirMin"></a>
 
 ```java
-public java.lang.Number getTmpdirMin();
+public java.lang.Object getTmpdirMin();
 ```
 
-- *Type:* java.lang.Number
+- *Type:* java.lang.String OR java.lang.Number
 
 Minimum reserved filesystem based storage for the designated temporary directory, in mebibytes (2**20).
 
@@ -288,15 +440,17 @@ Interface defining the properties of a Service, including attributes such as lab
 import com.biobam.wdk.lib.ServiceProps;
 
 ServiceProps.builder()
+    .containerRepository(java.lang.String)
     .label(java.lang.String)
     .serviceId(java.lang.String)
     .serviceVersion(java.lang.String)
 //  .assignedCores(java.lang.Number)
 //  .assignedMemoryMb(java.lang.Number)
 //  .assignedTempDirMb(java.lang.Number)
-//  .containerRepository(java.lang.String)
+//  .envVars(java.util.Map<java.lang.String, java.lang.String>)
 //  .mountPoint(java.lang.String)
 //  .parameterValuesAsStrings(java.lang.Boolean)
+//  .resourceFunction(java.lang.String)
 //  .serviceDatabasePath(java.lang.String)
     .build();
 ```
@@ -305,16 +459,30 @@ ServiceProps.builder()
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
+| <code><a href="#wdk-lib.ServiceProps.property.containerRepository">containerRepository</a></code> | <code>java.lang.String</code> | Repository where the container image is stored (e.g. 'your-registry.example.com'). This is only the base registry host, not the full image path. |
 | <code><a href="#wdk-lib.ServiceProps.property.label">label</a></code> | <code>java.lang.String</code> | A descriptive label for the service. |
 | <code><a href="#wdk-lib.ServiceProps.property.serviceId">serviceId</a></code> | <code>java.lang.String</code> | Unique identifier for the service. |
 | <code><a href="#wdk-lib.ServiceProps.property.serviceVersion">serviceVersion</a></code> | <code>java.lang.String</code> | Version number of the service. |
 | <code><a href="#wdk-lib.ServiceProps.property.assignedCores">assignedCores</a></code> | <code>java.lang.Number</code> | Optional: Number of CPU cores assigned to the service. |
 | <code><a href="#wdk-lib.ServiceProps.property.assignedMemoryMb">assignedMemoryMb</a></code> | <code>java.lang.Number</code> | Optional: Amount of memory in MB assigned to the service. |
 | <code><a href="#wdk-lib.ServiceProps.property.assignedTempDirMb">assignedTempDirMb</a></code> | <code>java.lang.Number</code> | Optional: Size of the temporary directory in MB. |
-| <code><a href="#wdk-lib.ServiceProps.property.containerRepository">containerRepository</a></code> | <code>java.lang.String</code> | Optional: Repository where the container image is stored. |
+| <code><a href="#wdk-lib.ServiceProps.property.envVars">envVars</a></code> | <code>java.util.Map<java.lang.String, java.lang.String></code> | Optional: Environment variable overrides for the service step. |
 | <code><a href="#wdk-lib.ServiceProps.property.mountPoint">mountPoint</a></code> | <code>java.lang.String</code> | Optional: Mount point for the database. |
 | <code><a href="#wdk-lib.ServiceProps.property.parameterValuesAsStrings">parameterValuesAsStrings</a></code> | <code>java.lang.Boolean</code> | Optional: Whether to create all parameter values as strings. |
+| <code><a href="#wdk-lib.ServiceProps.property.resourceFunction">resourceFunction</a></code> | <code>java.lang.String</code> | Optional: JavaScript function body that computes resource requirements at runtime based on the service parameter values. |
 | <code><a href="#wdk-lib.ServiceProps.property.serviceDatabasePath">serviceDatabasePath</a></code> | <code>java.lang.String</code> | Optional: Path to the service's database. |
+
+---
+
+##### `containerRepository`<sup>Required</sup> <a name="containerRepository" id="wdk-lib.ServiceProps.property.containerRepository"></a>
+
+```java
+public java.lang.String getContainerRepository();
+```
+
+- *Type:* java.lang.String
+
+Repository where the container image is stored (e.g. 'your-registry.example.com'). This is only the base registry host, not the full image path.
 
 ---
 
@@ -396,17 +564,20 @@ Defaults to 2048 MB if not specified.
 
 ---
 
-##### `containerRepository`<sup>Optional</sup> <a name="containerRepository" id="wdk-lib.ServiceProps.property.containerRepository"></a>
+##### `envVars`<sup>Optional</sup> <a name="envVars" id="wdk-lib.ServiceProps.property.envVars"></a>
 
 ```java
-public java.lang.String getContainerRepository();
+public java.util.Map<java.lang.String, java.lang.String> getEnvVars();
 ```
 
-- *Type:* java.lang.String
+- *Type:* java.util.Map<java.lang.String, java.lang.String>
 
-Optional: Repository where the container image is stored.
+Optional: Environment variable overrides for the service step.
 
-This is only the base repository, not the full image path.
+CloudService provides sensible defaults for the standard env vars
+(AWS_BATCH_JOB_ID, BUCKET_NAME, DEV_* paths, BATCH_MEMORY, BATCH_CPU, etc.).
+Any key provided here will override the corresponding default value.
+Additional keys not in the default set will be added as extra env vars.
 
 ---
 
@@ -436,6 +607,37 @@ Look at how they are used currently.
 
 ---
 
+##### `resourceFunction`<sup>Optional</sup> <a name="resourceFunction" id="wdk-lib.ServiceProps.property.resourceFunction"></a>
+
+```java
+public java.lang.String getResourceFunction();
+```
+
+- *Type:* java.lang.String
+
+Optional: JavaScript function body that computes resource requirements at runtime based on the service parameter values.
+
+The function receives a
+`params` object whose keys are the parameter names and should return
+`{cores: number, memory: number}`.
+
+When set, the CWL ResourceRequirement on the service step uses expressions
+that reference the computed values instead of static numbers. The
+parameters ExpressionTool is extended to evaluate this function and output
+`computed_cores` and `computed_memory` alongside the `parameters_file`.
+
+Example:
+
+```
+var cores = 4; var memory = 8192;
+if (params.database && params.database.indexOf('nr') !== -1) {
+  cores = 8; memory = 16384;
+}
+return {cores: cores, memory: memory};
+```
+
+---
+
 ##### `serviceDatabasePath`<sup>Optional</sup> <a name="serviceDatabasePath" id="wdk-lib.ServiceProps.property.serviceDatabasePath"></a>
 
 ```java
@@ -448,6 +650,102 @@ Optional: Path to the service's database.
 
 ---
 
+### SynthManifest <a name="SynthManifest" id="wdk-lib.SynthManifest"></a>
+
+#### Initializer <a name="Initializer" id="wdk-lib.SynthManifest.Initializer"></a>
+
+```java
+import com.biobam.wdk.lib.SynthManifest;
+
+SynthManifest.builder()
+    .outdir(java.lang.String)
+    .version(java.lang.String)
+    .workflows(java.util.List<WorkflowManifestEntry>)
+    .build();
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#wdk-lib.SynthManifest.property.outdir">outdir</a></code> | <code>java.lang.String</code> | *No description.* |
+| <code><a href="#wdk-lib.SynthManifest.property.version">version</a></code> | <code>java.lang.String</code> | *No description.* |
+| <code><a href="#wdk-lib.SynthManifest.property.workflows">workflows</a></code> | <code>java.util.List<<a href="#wdk-lib.WorkflowManifestEntry">WorkflowManifestEntry</a>></code> | *No description.* |
+
+---
+
+##### `outdir`<sup>Required</sup> <a name="outdir" id="wdk-lib.SynthManifest.property.outdir"></a>
+
+```java
+public java.lang.String getOutdir();
+```
+
+- *Type:* java.lang.String
+
+---
+
+##### `version`<sup>Required</sup> <a name="version" id="wdk-lib.SynthManifest.property.version"></a>
+
+```java
+public java.lang.String getVersion();
+```
+
+- *Type:* java.lang.String
+
+---
+
+##### `workflows`<sup>Required</sup> <a name="workflows" id="wdk-lib.SynthManifest.property.workflows"></a>
+
+```java
+public java.util.List<WorkflowManifestEntry> getWorkflows();
+```
+
+- *Type:* java.util.List<<a href="#wdk-lib.WorkflowManifestEntry">WorkflowManifestEntry</a>>
+
+---
+
+### WorkflowManifestEntry <a name="WorkflowManifestEntry" id="wdk-lib.WorkflowManifestEntry"></a>
+
+#### Initializer <a name="Initializer" id="wdk-lib.WorkflowManifestEntry.Initializer"></a>
+
+```java
+import com.biobam.wdk.lib.WorkflowManifestEntry;
+
+WorkflowManifestEntry.builder()
+    .files(java.util.List<java.lang.String>)
+    .id(java.lang.String)
+    .build();
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#wdk-lib.WorkflowManifestEntry.property.files">files</a></code> | <code>java.util.List<java.lang.String></code> | *No description.* |
+| <code><a href="#wdk-lib.WorkflowManifestEntry.property.id">id</a></code> | <code>java.lang.String</code> | *No description.* |
+
+---
+
+##### `files`<sup>Required</sup> <a name="files" id="wdk-lib.WorkflowManifestEntry.property.files"></a>
+
+```java
+public java.util.List<java.lang.String> getFiles();
+```
+
+- *Type:* java.util.List<java.lang.String>
+
+---
+
+##### `id`<sup>Required</sup> <a name="id" id="wdk-lib.WorkflowManifestEntry.property.id"></a>
+
+```java
+public java.lang.String getId();
+```
+
+- *Type:* java.lang.String
+
+---
+
 ## Classes <a name="Classes" id="Classes"></a>
 
 ### App <a name="App" id="wdk-lib.App"></a>
@@ -457,11 +755,18 @@ Optional: Path to the service's database.
 ```java
 import com.biobam.wdk.lib.App;
 
-new App();
+new App();,new App(java.lang.String OR AppProps props);
 ```
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
+| <code><a href="#wdk-lib.App.Initializer.parameter.props">props</a></code> | <code>java.lang.String OR <a href="#wdk-lib.AppProps">AppProps</a></code> | *No description.* |
+
+---
+
+##### `props`<sup>Optional</sup> <a name="props" id="wdk-lib.App.Initializer.parameter.props"></a>
+
+- *Type:* java.lang.String OR <a href="#wdk-lib.AppProps">AppProps</a>
 
 ---
 
@@ -471,7 +776,7 @@ new App();
 | --- | --- |
 | <code><a href="#wdk-lib.App.addMetadata">addMetadata</a></code> | Add metadata to this construct. |
 | <code><a href="#wdk-lib.App.findNodesWithMetadata">findNodesWithMetadata</a></code> | Traverses the construct tree and returns an array of nodes that have the given metadata key-value pair. |
-| <code><a href="#wdk-lib.App.synth">synth</a></code> | *No description.* |
+| <code><a href="#wdk-lib.App.synth">synth</a></code> | Validate the construct tree and synthesize all workflows to CWL files. |
 
 ---
 
@@ -529,8 +834,13 @@ The metadata value to match (optional).
 ##### `synth` <a name="synth" id="wdk-lib.App.synth"></a>
 
 ```java
-public void synth()
+public SynthManifest synth()
 ```
+
+Validate the construct tree and synthesize all workflows to CWL files.
+
+Each workflow gets its own subdirectory under the output directory.
+Returns a manifest describing all files written.
 
 
 #### Properties <a name="Properties" id="Properties"></a>
@@ -540,6 +850,9 @@ public void synth()
 | <code><a href="#wdk-lib.App.property.metadata">metadata</a></code> | <code>java.util.Map<java.lang.String, java.lang.Object></code> | Get metadata for this construct. |
 | <code><a href="#wdk-lib.App.property.scope">scope</a></code> | <code><a href="#wdk-lib.Construct">Construct</a></code> | The scope in which this construct is defined. |
 | <code><a href="#wdk-lib.App.property.id">id</a></code> | <code>java.lang.String</code> | Unique identifier for the construct in it's scope. |
+| <code><a href="#wdk-lib.App.property.outdir">outdir</a></code> | <code>java.lang.String</code> | *No description.* |
+| <code><a href="#wdk-lib.App.property.defaultRegistry">defaultRegistry</a></code> | <code>java.lang.String</code> | *No description.* |
+| <code><a href="#wdk-lib.App.property.defaultResources">defaultResources</a></code> | <code><a href="#wdk-lib.RequirementProps">RequirementProps</a></code> | *No description.* |
 
 ---
 
@@ -578,6 +891,36 @@ public java.lang.String getId();
 Unique identifier for the construct in it's scope.
 
 set or update the id of this construct
+
+---
+
+##### `outdir`<sup>Required</sup> <a name="outdir" id="wdk-lib.App.property.outdir"></a>
+
+```java
+public java.lang.String getOutdir();
+```
+
+- *Type:* java.lang.String
+
+---
+
+##### `defaultRegistry`<sup>Optional</sup> <a name="defaultRegistry" id="wdk-lib.App.property.defaultRegistry"></a>
+
+```java
+public java.lang.String getDefaultRegistry();
+```
+
+- *Type:* java.lang.String
+
+---
+
+##### `defaultResources`<sup>Optional</sup> <a name="defaultResources" id="wdk-lib.App.property.defaultResources"></a>
+
+```java
+public RequirementProps getDefaultResources();
+```
+
+- *Type:* <a href="#wdk-lib.RequirementProps">RequirementProps</a>
 
 ---
 
@@ -1363,15 +1706,17 @@ Output.file(this.service, 'trimmedFasta').withGlob('*.trimmed.fasta');
 import com.biobam.wdk.lib.CloudService;
 
 CloudService.Builder.create(Workflow scope, java.lang.String id)
+    .containerRepository(java.lang.String)
     .label(java.lang.String)
     .serviceId(java.lang.String)
     .serviceVersion(java.lang.String)
 //  .assignedCores(java.lang.Number)
 //  .assignedMemoryMb(java.lang.Number)
 //  .assignedTempDirMb(java.lang.Number)
-//  .containerRepository(java.lang.String)
+//  .envVars(java.util.Map<java.lang.String, java.lang.String>)
 //  .mountPoint(java.lang.String)
 //  .parameterValuesAsStrings(java.lang.Boolean)
+//  .resourceFunction(java.lang.String)
 //  .serviceDatabasePath(java.lang.String)
     .build();
 ```
@@ -1380,15 +1725,17 @@ CloudService.Builder.create(Workflow scope, java.lang.String id)
 | --- | --- | --- |
 | <code><a href="#wdk-lib.CloudService.Initializer.parameter.scope">scope</a></code> | <code><a href="#wdk-lib.Workflow">Workflow</a></code> | - The workflow this service belongs to. |
 | <code><a href="#wdk-lib.CloudService.Initializer.parameter.id">id</a></code> | <code>java.lang.String</code> | - A unique identifier for the service within its workflow. |
+| <code><a href="#wdk-lib.CloudService.Initializer.parameter.containerRepository">containerRepository</a></code> | <code>java.lang.String</code> | Repository where the container image is stored (e.g. 'your-registry.example.com'). This is only the base registry host, not the full image path. |
 | <code><a href="#wdk-lib.CloudService.Initializer.parameter.label">label</a></code> | <code>java.lang.String</code> | A descriptive label for the service. |
 | <code><a href="#wdk-lib.CloudService.Initializer.parameter.serviceId">serviceId</a></code> | <code>java.lang.String</code> | Unique identifier for the service. |
 | <code><a href="#wdk-lib.CloudService.Initializer.parameter.serviceVersion">serviceVersion</a></code> | <code>java.lang.String</code> | Version number of the service. |
 | <code><a href="#wdk-lib.CloudService.Initializer.parameter.assignedCores">assignedCores</a></code> | <code>java.lang.Number</code> | Optional: Number of CPU cores assigned to the service. |
 | <code><a href="#wdk-lib.CloudService.Initializer.parameter.assignedMemoryMb">assignedMemoryMb</a></code> | <code>java.lang.Number</code> | Optional: Amount of memory in MB assigned to the service. |
 | <code><a href="#wdk-lib.CloudService.Initializer.parameter.assignedTempDirMb">assignedTempDirMb</a></code> | <code>java.lang.Number</code> | Optional: Size of the temporary directory in MB. |
-| <code><a href="#wdk-lib.CloudService.Initializer.parameter.containerRepository">containerRepository</a></code> | <code>java.lang.String</code> | Optional: Repository where the container image is stored. |
+| <code><a href="#wdk-lib.CloudService.Initializer.parameter.envVars">envVars</a></code> | <code>java.util.Map<java.lang.String, java.lang.String></code> | Optional: Environment variable overrides for the service step. |
 | <code><a href="#wdk-lib.CloudService.Initializer.parameter.mountPoint">mountPoint</a></code> | <code>java.lang.String</code> | Optional: Mount point for the database. |
 | <code><a href="#wdk-lib.CloudService.Initializer.parameter.parameterValuesAsStrings">parameterValuesAsStrings</a></code> | <code>java.lang.Boolean</code> | Optional: Whether to create all parameter values as strings. |
+| <code><a href="#wdk-lib.CloudService.Initializer.parameter.resourceFunction">resourceFunction</a></code> | <code>java.lang.String</code> | Optional: JavaScript function body that computes resource requirements at runtime based on the service parameter values. |
 | <code><a href="#wdk-lib.CloudService.Initializer.parameter.serviceDatabasePath">serviceDatabasePath</a></code> | <code>java.lang.String</code> | Optional: Path to the service's database. |
 
 ---
@@ -1406,6 +1753,14 @@ The workflow this service belongs to.
 - *Type:* java.lang.String
 
 A unique identifier for the service within its workflow.
+
+---
+
+##### `containerRepository`<sup>Required</sup> <a name="containerRepository" id="wdk-lib.CloudService.Initializer.parameter.containerRepository"></a>
+
+- *Type:* java.lang.String
+
+Repository where the container image is stored (e.g. 'your-registry.example.com'). This is only the base registry host, not the full image path.
 
 ---
 
@@ -1463,13 +1818,16 @@ Defaults to 2048 MB if not specified.
 
 ---
 
-##### `containerRepository`<sup>Optional</sup> <a name="containerRepository" id="wdk-lib.CloudService.Initializer.parameter.containerRepository"></a>
+##### `envVars`<sup>Optional</sup> <a name="envVars" id="wdk-lib.CloudService.Initializer.parameter.envVars"></a>
 
-- *Type:* java.lang.String
+- *Type:* java.util.Map<java.lang.String, java.lang.String>
 
-Optional: Repository where the container image is stored.
+Optional: Environment variable overrides for the service step.
 
-This is only the base repository, not the full image path.
+CloudService provides sensible defaults for the standard env vars
+(AWS_BATCH_JOB_ID, BUCKET_NAME, DEV_* paths, BATCH_MEMORY, BATCH_CPU, etc.).
+Any key provided here will override the corresponding default value.
+Additional keys not in the default set will be added as extra env vars.
 
 ---
 
@@ -1488,6 +1846,33 @@ Optional: Mount point for the database.
 Optional: Whether to create all parameter values as strings.
 
 Look at how they are used currently.
+
+---
+
+##### `resourceFunction`<sup>Optional</sup> <a name="resourceFunction" id="wdk-lib.CloudService.Initializer.parameter.resourceFunction"></a>
+
+- *Type:* java.lang.String
+
+Optional: JavaScript function body that computes resource requirements at runtime based on the service parameter values.
+
+The function receives a
+`params` object whose keys are the parameter names and should return
+`{cores: number, memory: number}`.
+
+When set, the CWL ResourceRequirement on the service step uses expressions
+that reference the computed values instead of static numbers. The
+parameters ExpressionTool is extended to evaluate this function and output
+`computed_cores` and `computed_memory` alongside the `parameters_file`.
+
+Example:
+
+```
+var cores = 4; var memory = 8192;
+if (params.database && params.database.indexOf('nr') !== -1) {
+  cores = 8; memory = 16384;
+}
+return {cores: cores, memory: memory};
+```
 
 ---
 
@@ -1612,6 +1997,7 @@ Convert the object to a map representation following the CWL specification.
 | **Name** | **Description** |
 | --- | --- |
 | <code><a href="#wdk-lib.CloudService.basicProps">basicProps</a></code> | *No description.* |
+| <code><a href="#wdk-lib.CloudService.create">create</a></code> | Create a standalone workflow without an explicit App or parent scope. |
 
 ---
 
@@ -1622,6 +2008,24 @@ import com.biobam.wdk.lib.CloudService;
 
 CloudService.basicProps()
 ```
+
+##### `create` <a name="create" id="wdk-lib.CloudService.create"></a>
+
+```java
+import com.biobam.wdk.lib.CloudService;
+
+CloudService.create(java.lang.String id)
+```
+
+Create a standalone workflow without an explicit App or parent scope.
+
+Useful for quick scripts and single-workflow programs.
+
+###### `id`<sup>Required</sup> <a name="id" id="wdk-lib.CloudService.create.parameter.id"></a>
+
+- *Type:* java.lang.String
+
+---
 
 #### Properties <a name="Properties" id="Properties"></a>
 
@@ -2426,8 +2830,51 @@ Specify a custom JavaScript expression for this ExpressionTool.
 
 | **Name** | **Description** |
 | --- | --- |
+| <code><a href="#wdk-lib.ExpressionTool.makeParametersAndResourcesExpression">makeParametersAndResourcesExpression</a></code> | Build a CWL expression that produces both the parameters JSON file and computed resource values ({computed_cores, computed_memory}). |
 | <code><a href="#wdk-lib.ExpressionTool.makeParametersJsonExpression">makeParametersJsonExpression</a></code> | Create a CWL expression script that generates a JSON file with the parameters of the tool. |
 | <code><a href="#wdk-lib.ExpressionTool.makeParametersJsonExpressionAllStrings">makeParametersJsonExpressionAllStrings</a></code> | Create a CWL expression script that generates a JSON file with the parameters of the tool. |
+
+---
+
+##### `makeParametersAndResourcesExpression` <a name="makeParametersAndResourcesExpression" id="wdk-lib.ExpressionTool.makeParametersAndResourcesExpression"></a>
+
+```java
+import com.biobam.wdk.lib.ExpressionTool;
+
+ExpressionTool.makeParametersAndResourcesExpression(java.lang.String resourceFunction, java.lang.Number defaultCores, java.lang.Number defaultMemory),ExpressionTool.makeParametersAndResourcesExpression(java.lang.String resourceFunction, java.lang.Number defaultCores, java.lang.Number defaultMemory, java.lang.Boolean allStrings)
+```
+
+Build a CWL expression that produces both the parameters JSON file and computed resource values ({computed_cores, computed_memory}).
+
+###### `resourceFunction`<sup>Required</sup> <a name="resourceFunction" id="wdk-lib.ExpressionTool.makeParametersAndResourcesExpression.parameter.resourceFunction"></a>
+
+- *Type:* java.lang.String
+
+JS function body that receives a `params` object and must return `{cores: number, memory: number}`.
+
+---
+
+###### `defaultCores`<sup>Required</sup> <a name="defaultCores" id="wdk-lib.ExpressionTool.makeParametersAndResourcesExpression.parameter.defaultCores"></a>
+
+- *Type:* java.lang.Number
+
+Fallback cores if the function throws or is missing.
+
+---
+
+###### `defaultMemory`<sup>Required</sup> <a name="defaultMemory" id="wdk-lib.ExpressionTool.makeParametersAndResourcesExpression.parameter.defaultMemory"></a>
+
+- *Type:* java.lang.Number
+
+Fallback memory (MiB) if the function throws.
+
+---
+
+###### `allStrings`<sup>Optional</sup> <a name="allStrings" id="wdk-lib.ExpressionTool.makeParametersAndResourcesExpression.parameter.allStrings"></a>
+
+- *Type:* java.lang.Boolean
+
+Whether parameter values should be stringified (matches makeParametersJsonExpressionAllStrings behaviour).
 
 ---
 
@@ -2920,8 +3367,51 @@ Specify a custom JavaScript expression for this ExpressionTool.
 
 | **Name** | **Description** |
 | --- | --- |
+| <code><a href="#wdk-lib.FirstOrNullExpressionTool.makeParametersAndResourcesExpression">makeParametersAndResourcesExpression</a></code> | Build a CWL expression that produces both the parameters JSON file and computed resource values ({computed_cores, computed_memory}). |
 | <code><a href="#wdk-lib.FirstOrNullExpressionTool.makeParametersJsonExpression">makeParametersJsonExpression</a></code> | Create a CWL expression script that generates a JSON file with the parameters of the tool. |
 | <code><a href="#wdk-lib.FirstOrNullExpressionTool.makeParametersJsonExpressionAllStrings">makeParametersJsonExpressionAllStrings</a></code> | Create a CWL expression script that generates a JSON file with the parameters of the tool. |
+
+---
+
+##### `makeParametersAndResourcesExpression` <a name="makeParametersAndResourcesExpression" id="wdk-lib.FirstOrNullExpressionTool.makeParametersAndResourcesExpression"></a>
+
+```java
+import com.biobam.wdk.lib.FirstOrNullExpressionTool;
+
+FirstOrNullExpressionTool.makeParametersAndResourcesExpression(java.lang.String resourceFunction, java.lang.Number defaultCores, java.lang.Number defaultMemory),FirstOrNullExpressionTool.makeParametersAndResourcesExpression(java.lang.String resourceFunction, java.lang.Number defaultCores, java.lang.Number defaultMemory, java.lang.Boolean allStrings)
+```
+
+Build a CWL expression that produces both the parameters JSON file and computed resource values ({computed_cores, computed_memory}).
+
+###### `resourceFunction`<sup>Required</sup> <a name="resourceFunction" id="wdk-lib.FirstOrNullExpressionTool.makeParametersAndResourcesExpression.parameter.resourceFunction"></a>
+
+- *Type:* java.lang.String
+
+JS function body that receives a `params` object and must return `{cores: number, memory: number}`.
+
+---
+
+###### `defaultCores`<sup>Required</sup> <a name="defaultCores" id="wdk-lib.FirstOrNullExpressionTool.makeParametersAndResourcesExpression.parameter.defaultCores"></a>
+
+- *Type:* java.lang.Number
+
+Fallback cores if the function throws or is missing.
+
+---
+
+###### `defaultMemory`<sup>Required</sup> <a name="defaultMemory" id="wdk-lib.FirstOrNullExpressionTool.makeParametersAndResourcesExpression.parameter.defaultMemory"></a>
+
+- *Type:* java.lang.Number
+
+Fallback memory (MiB) if the function throws.
+
+---
+
+###### `allStrings`<sup>Optional</sup> <a name="allStrings" id="wdk-lib.FirstOrNullExpressionTool.makeParametersAndResourcesExpression.parameter.allStrings"></a>
+
+- *Type:* java.lang.Boolean
+
+Whether parameter values should be stringified (matches makeParametersJsonExpressionAllStrings behaviour).
 
 ---
 
@@ -4639,6 +5129,9 @@ import com.biobam.wdk.lib.Output;
 import com.biobam.wdk.lib.Constructs;
 Construct root = Constructs.createRoot("root");
 Output output = Output.file(root, "myOutput").withGlob("*.txt").loadContents().outputEval("$(self[0].contents)");
+
+// * Also supports multiple glob patterns:
+Output outputFiles = Output.fileArray(root, "outputFiles").withGlob(List.of("*.txt", "*.log")).loadContents();
 ```
 
 
@@ -4846,16 +5339,18 @@ Converts the output's properties into a map format.
 ##### `withGlob` <a name="withGlob" id="wdk-lib.Output.withGlob"></a>
 
 ```java
-public Output withGlob(java.lang.String glob)
+public Output withGlob(java.lang.String OR java.util.List<java.lang.String> glob)
 ```
 
 Specifies a glob pattern to locate output files.
 
 ###### `glob`<sup>Required</sup> <a name="glob" id="wdk-lib.Output.withGlob.parameter.glob"></a>
 
-- *Type:* java.lang.String
+- *Type:* java.lang.String OR java.util.List<java.lang.String>
 
-The glob pattern.
+The glob pattern(s).
+
+Can be a single string or an array of strings for multiple patterns.
 
 ---
 
@@ -5840,8 +6335,51 @@ Specify a custom JavaScript expression for this ExpressionTool.
 
 | **Name** | **Description** |
 | --- | --- |
+| <code><a href="#wdk-lib.RenameExpressionTool.makeParametersAndResourcesExpression">makeParametersAndResourcesExpression</a></code> | Build a CWL expression that produces both the parameters JSON file and computed resource values ({computed_cores, computed_memory}). |
 | <code><a href="#wdk-lib.RenameExpressionTool.makeParametersJsonExpression">makeParametersJsonExpression</a></code> | Create a CWL expression script that generates a JSON file with the parameters of the tool. |
 | <code><a href="#wdk-lib.RenameExpressionTool.makeParametersJsonExpressionAllStrings">makeParametersJsonExpressionAllStrings</a></code> | Create a CWL expression script that generates a JSON file with the parameters of the tool. |
+
+---
+
+##### `makeParametersAndResourcesExpression` <a name="makeParametersAndResourcesExpression" id="wdk-lib.RenameExpressionTool.makeParametersAndResourcesExpression"></a>
+
+```java
+import com.biobam.wdk.lib.RenameExpressionTool;
+
+RenameExpressionTool.makeParametersAndResourcesExpression(java.lang.String resourceFunction, java.lang.Number defaultCores, java.lang.Number defaultMemory),RenameExpressionTool.makeParametersAndResourcesExpression(java.lang.String resourceFunction, java.lang.Number defaultCores, java.lang.Number defaultMemory, java.lang.Boolean allStrings)
+```
+
+Build a CWL expression that produces both the parameters JSON file and computed resource values ({computed_cores, computed_memory}).
+
+###### `resourceFunction`<sup>Required</sup> <a name="resourceFunction" id="wdk-lib.RenameExpressionTool.makeParametersAndResourcesExpression.parameter.resourceFunction"></a>
+
+- *Type:* java.lang.String
+
+JS function body that receives a `params` object and must return `{cores: number, memory: number}`.
+
+---
+
+###### `defaultCores`<sup>Required</sup> <a name="defaultCores" id="wdk-lib.RenameExpressionTool.makeParametersAndResourcesExpression.parameter.defaultCores"></a>
+
+- *Type:* java.lang.Number
+
+Fallback cores if the function throws or is missing.
+
+---
+
+###### `defaultMemory`<sup>Required</sup> <a name="defaultMemory" id="wdk-lib.RenameExpressionTool.makeParametersAndResourcesExpression.parameter.defaultMemory"></a>
+
+- *Type:* java.lang.Number
+
+Fallback memory (MiB) if the function throws.
+
+---
+
+###### `allStrings`<sup>Optional</sup> <a name="allStrings" id="wdk-lib.RenameExpressionTool.makeParametersAndResourcesExpression.parameter.allStrings"></a>
+
+- *Type:* java.lang.Boolean
+
+Whether parameter values should be stringified (matches makeParametersJsonExpressionAllStrings behaviour).
 
 ---
 
@@ -6287,7 +6825,9 @@ public java.util.Map<java.lang.String, java.lang.Object> toMap()
 
 | **Name** | **Description** |
 | --- | --- |
+| <code><a href="#wdk-lib.Requirement.cuda">cuda</a></code> | Require NVIDIA CUDA GPU acceleration for this process. |
 | <code><a href="#wdk-lib.Requirement.docker">docker</a></code> | *No description.* |
+| <code><a href="#wdk-lib.Requirement.enrichCwlDocument">enrichCwlDocument</a></code> | Inject `$namespaces` into a serialized CWL document when cwltool extensions are present. |
 | <code><a href="#wdk-lib.Requirement.envVar">envVar</a></code> | *No description.* |
 | <code><a href="#wdk-lib.Requirement.initialWorkDir">initialWorkDir</a></code> | *No description.* |
 | <code><a href="#wdk-lib.Requirement.inlineJavascript">inlineJavascript</a></code> | *No description.* |
@@ -6297,6 +6837,31 @@ public java.util.Map<java.lang.String, java.lang.Object> toMap()
 | <code><a href="#wdk-lib.Requirement.scatterFeature">scatterFeature</a></code> | *No description.* |
 | <code><a href="#wdk-lib.Requirement.stepInputExpression">stepInputExpression</a></code> | *No description.* |
 | <code><a href="#wdk-lib.Requirement.subworkflowFeature">subworkflowFeature</a></code> | *No description.* |
+
+---
+
+##### `cuda` <a name="cuda" id="wdk-lib.Requirement.cuda"></a>
+
+```java
+import com.biobam.wdk.lib.Requirement;
+
+Requirement.cuda(Construct scope, CudaRequirementProps props)
+```
+
+Require NVIDIA CUDA GPU acceleration for this process.
+
+Emits a `cwltool:CUDARequirement` extension understood by Toil/cwltool.
+Pair with a CUDA-capable `DockerRequirement` image on the same tool.
+
+###### `scope`<sup>Required</sup> <a name="scope" id="wdk-lib.Requirement.cuda.parameter.scope"></a>
+
+- *Type:* <a href="#wdk-lib.Construct">Construct</a>
+
+---
+
+###### `props`<sup>Required</sup> <a name="props" id="wdk-lib.Requirement.cuda.parameter.props"></a>
+
+- *Type:* <a href="#wdk-lib.CudaRequirementProps">CudaRequirementProps</a>
 
 ---
 
@@ -6317,6 +6882,24 @@ Requirement.docker(Construct scope, java.lang.String dockerImage)
 ###### `dockerImage`<sup>Required</sup> <a name="dockerImage" id="wdk-lib.Requirement.docker.parameter.dockerImage"></a>
 
 - *Type:* java.lang.String
+
+---
+
+##### `enrichCwlDocument` <a name="enrichCwlDocument" id="wdk-lib.Requirement.enrichCwlDocument"></a>
+
+```java
+import com.biobam.wdk.lib.Requirement;
+
+Requirement.enrichCwlDocument(java.util.Map<java.lang.String, java.lang.Object> doc)
+```
+
+Inject `$namespaces` into a serialized CWL document when cwltool extensions are present.
+
+Recurses into embedded workflow step `run` documents.
+
+###### `doc`<sup>Required</sup> <a name="doc" id="wdk-lib.Requirement.enrichCwlDocument.parameter.doc"></a>
+
+- *Type:* java.util.Map<java.lang.String, java.lang.Object>
 
 ---
 
@@ -9135,6 +9718,7 @@ Convert the object to a map representation following the CWL specification.
 | **Name** | **Description** |
 | --- | --- |
 | <code><a href="#wdk-lib.Workflow.basicProps">basicProps</a></code> | *No description.* |
+| <code><a href="#wdk-lib.Workflow.create">create</a></code> | Create a standalone workflow without an explicit App or parent scope. |
 
 ---
 
@@ -9145,6 +9729,24 @@ import com.biobam.wdk.lib.Workflow;
 
 Workflow.basicProps()
 ```
+
+##### `create` <a name="create" id="wdk-lib.Workflow.create"></a>
+
+```java
+import com.biobam.wdk.lib.Workflow;
+
+Workflow.create(java.lang.String id)
+```
+
+Create a standalone workflow without an explicit App or parent scope.
+
+Useful for quick scripts and single-workflow programs.
+
+###### `id`<sup>Required</sup> <a name="id" id="wdk-lib.Workflow.create.parameter.id"></a>
+
+- *Type:* java.lang.String
+
+---
 
 #### Properties <a name="Properties" id="Properties"></a>
 
@@ -10233,6 +10835,7 @@ Intended use case: It is valid to have more than one source, but sources are con
 | <code><a href="#wdk-lib.ToolRequirementType.RESOURCE_REQUIREMENT">RESOURCE_REQUIREMENT</a></code> | *No description.* |
 | <code><a href="#wdk-lib.ToolRequirementType.SCATTER_FEATURE">SCATTER_FEATURE</a></code> | *No description.* |
 | <code><a href="#wdk-lib.ToolRequirementType.MULTIPLE_INPUT_FEATURE">MULTIPLE_INPUT_FEATURE</a></code> | *No description.* |
+| <code><a href="#wdk-lib.ToolRequirementType.CUDA_REQUIREMENT">CUDA_REQUIREMENT</a></code> | *No description.* |
 
 ---
 
@@ -10282,6 +10885,11 @@ Intended use case: It is valid to have more than one source, but sources are con
 
 
 ##### `MULTIPLE_INPUT_FEATURE` <a name="MULTIPLE_INPUT_FEATURE" id="wdk-lib.ToolRequirementType.MULTIPLE_INPUT_FEATURE"></a>
+
+---
+
+
+##### `CUDA_REQUIREMENT` <a name="CUDA_REQUIREMENT" id="wdk-lib.ToolRequirementType.CUDA_REQUIREMENT"></a>
 
 ---
 

@@ -1,6 +1,5 @@
 // * Re-export constructs library classes and interfaces for JSII compatibility
 export {
-  Construct,
   IConstruct,
   Node,
   IDependable,

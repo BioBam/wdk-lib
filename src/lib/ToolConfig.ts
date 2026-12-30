@@ -6,11 +6,8 @@ export class ToolConfig extends Construct {
 
   // Static factory method
   public static basic(scope: StepConstruct): ToolConfig {
-    // Check if config already exists
-    if (scope.config) {
-      return scope.config;
-    }
-    let tp = new ToolConfig(scope, `${scope.id}-config`);
+    // A second call replaces the first configuration, as before the rebase.
+    let tp = new ToolConfig(scope, Construct._uniqueChildId(scope, `${scope.id}-config`));
     scope.config = tp;
     return tp;
   }

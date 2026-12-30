@@ -1,6 +1,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { Construct } from './ConstructCompat';
+import { RequirementProps } from './Requirement';
+import { StepClass } from './ToolClass';
 import { Workflow } from './Workflow';
 import { WorkflowGraph } from './WorkflowGraph';
 
@@ -8,16 +10,11 @@ import { WorkflowGraph } from './WorkflowGraph';
  * Configuration for the App.
  */
 export interface AppProps {
-  /**
-   * Directory where the synthesized files are written.
-   *
-   * @default 'dist'
-   */
   readonly outdir?: string;
-
+  readonly defaultRegistry?: string;
+  readonly defaultResources?: RequirementProps;
   /**
-   * Also write a diagram of each workflow next to its CWL document: a Mermaid
-   * diagram in `<id>.graph.md` and a Graphviz one in `<id>.graph.dot`.
+   * Also write a Mermaid and a Graphviz diagram of each workflow.
    *
    * @default false
    */
@@ -25,6 +22,7 @@ export interface AppProps {
 }
 
 export interface SynthManifest {
+  readonly version: string;
   readonly outdir: string;
   readonly workflows: WorkflowManifestEntry[];
 }
@@ -37,23 +35,27 @@ export interface WorkflowManifestEntry {
 export class App extends Construct {
 
   private _outdir: string;
-  private _diagrams: boolean;
+  private _defaultRegistry?: string;
+  private _defaultResources?: RequirementProps;
+  private _diagrams: boolean = false;
 
-  public constructor(props?: AppProps) {
+  public constructor(props?: AppProps | string) {
     super('app');
-    this._outdir = props?.outdir ?? 'dist';
-    this._diagrams = props?.diagrams ?? false;
-  }
-
-  public get outdir(): string {
-    return this._outdir;
+    if (typeof props === 'string') {
+      this._outdir = props;
+    } else {
+      this._outdir = props?.outdir ?? 'dist';
+      this._defaultRegistry = props?.defaultRegistry;
+      this._defaultResources = props?.defaultResources;
+      this._diagrams = props?.diagrams ?? false;
+    }
   }
 
   /**
    * Validate the construct tree and synthesize all workflows to CWL files.
    *
    * Each workflow gets its own subdirectory under the output directory.
-   * Returns a manifest describing all files written, also saved as `manifest.json`.
+   * Returns a manifest describing all files written.
    */
   synth(): SynthManifest {
     const workflows = this._nodesOf(Workflow) as Workflow[];
@@ -61,19 +63,26 @@ export class App extends Construct {
       throw new Error('App has no workflows. Add at least one Workflow before calling synth().');
     }
 
-    // Validations registered with `node.addValidation()` anywhere in the tree.
-    const errors = this.node.findAll()
-      .flatMap(c => c.node.validate().map(message => `${c.node.path}: ${message}`));
+    const errors = this.validate(workflows);
     if (errors.length > 0) {
       throw new Error(`Validation failed:\n${errors.map(e => `  - ${e}`).join('\n')}`);
     }
 
     const manifest: WorkflowManifestEntry[] = [];
+
     for (const workflow of workflows) {
       const workflowDir = path.join(this._outdir, workflow.id);
       fs.mkdirSync(workflowDir, { recursive: true });
-      const files = [workflow.serialize(workflowDir).main];
+      const files: string[] = [];
 
+      for (const step of workflow.steps) {
+        const synthFiles = step.serialize(workflowDir);
+        files.push(synthFiles.main);
+      }
+      if (workflow.steps.length > 1 || workflow.inputs.length > 0 || workflow.outputs.length > 0) {
+        const synthFiles = workflow.serialize(workflowDir);
+        files.push(synthFiles.main);
+      }
       if (this._diagrams) {
         const graph = WorkflowGraph.of(workflow);
         const markdownFile = path.join(workflowDir, `${workflow.id}.graph.md`);
@@ -82,16 +91,53 @@ export class App extends Construct {
         fs.writeFileSync(dotFile, graph.toDot(), 'utf8');
         files.push(markdownFile, dotFile);
       }
-
       manifest.push({ id: workflow.id, files });
     }
 
     const result: SynthManifest = {
+      version: '1.0',
       outdir: this._outdir,
       workflows: manifest,
     };
-    fs.writeFileSync(path.join(this._outdir, 'manifest.json'), JSON.stringify(result, null, 2), 'utf8');
+
+    const manifestPath = path.join(this._outdir, 'manifest.json');
+    fs.mkdirSync(this._outdir, { recursive: true });
+    fs.writeFileSync(manifestPath, JSON.stringify(result, null, 2), 'utf8');
+
     return result;
+  }
+
+  private validate(workflows: Workflow[]): string[] {
+    // Validations registered with `node.addValidation()` anywhere in the tree.
+    const errors: string[] = this.node.findAll()
+      .flatMap(c => c.node.validate().map(message => `${c.node.path}: ${message}`));
+    for (const workflow of workflows) {
+      if (!workflow.id) {
+        errors.push('Workflow is missing an id.');
+      }
+      for (const step of workflow.steps) {
+        if (step._toCwlObject && typeof step._toCwlObject === 'function') {
+          if ((step as any).stepClass === StepClass.COMMAND_LINE_TOOL) {
+            if ((step as any).config?.baseCommand?.length === 0) {
+              errors.push(`Tool '${step.id}' in workflow '${workflow.id}' has no baseCommand.`);
+            }
+          }
+        }
+      }
+    }
+    return errors;
+  }
+
+  public get outdir(): string {
+    return this._outdir;
+  }
+
+  public get defaultRegistry(): string | undefined {
+    return this._defaultRegistry;
+  }
+
+  public get defaultResources(): RequirementProps | undefined {
+    return this._defaultResources;
   }
 
 }

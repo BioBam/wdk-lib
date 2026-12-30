@@ -12,7 +12,7 @@ export class Conditional extends Construct {
   private __expression: string | undefined;
 
   private constructor(scope: Construct) {
-    super(scope, 'conditional');
+    super(scope, Construct._uniqueChildId(scope, 'conditional'));
   }
 
   /**

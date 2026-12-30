@@ -62,7 +62,10 @@ export class Tool extends StepConstruct implements IMappable {
    * @returns
    */
   toMap(): { [key: string]: any } {
-    return this._toCwlObject().save();
+    // ! Pass relativeUris=false to bypass cwl-ts-auto bug with path.relative() on Windows
+    const data = this._toCwlObject().save(false, '', false);
+    Requirement.enrichCwlDocument(data);
+    return data;
   }
 
 
@@ -77,7 +80,9 @@ export class Tool extends StepConstruct implements IMappable {
     const shortClass = WdkUtils.getLowercaseInitials(this.stepClass);
     const cwlFile = WdkUtils.newFilePath(dirPath, `${this.id}.${shortClass}.cwl`);
     const synthInfo = SynthFiles.createWithMain(cwlFile);
-    const data = this._toCwlObject().save();
+    // ! Pass relativeUris=false to bypass cwl-ts-auto bug with path.relative() on Windows
+    const data = this._toCwlObject().save(false, '', false);
+    Requirement.enrichCwlDocument(data);
     const yamlString = yaml.dump(data, { noRefs: true });
     WdkUtils.writeToFile(yamlString, cwlFile);
     return synthInfo;
@@ -138,7 +143,7 @@ export class Tool extends StepConstruct implements IMappable {
     if (requirements.length > 0) {
       tool.requirements = [];
       for (const requirement of requirements) {
-        tool.requirements.push(requirement._toCwlObject());
+        tool.requirements.push(requirement._toCwlObject() as any);
       }
     }
 

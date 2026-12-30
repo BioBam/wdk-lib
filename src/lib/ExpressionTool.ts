@@ -25,12 +25,14 @@ export class ExpressionTool extends StepConstruct implements IMappable {
       var params = {};
         for (var key in inputs) {
           if (inputs[key] !== undefined && inputs[key] !== null) { // Check if inputs[key] is set
-            if (Array.isArray(inputs[key]) && inputs[key][0].class === 'File') {
-              params[key] = inputs[key].map(function(file) { return file.basename; });
-            } else if (typeof inputs[key] === 'object' && inputs[key].class === 'File') {
-              params[key] = inputs[key].basename;
+            // * Drop empty slots: a file is there or not, and no run.py reads a null
+            var value = Array.isArray(inputs[key]) ? inputs[key].filter(function(item) { return item !== null && item !== undefined; }) : inputs[key];
+            if (Array.isArray(value) && value.length > 0 && value[0].class === 'File') {
+              params[key] = value.map(function(file) { return file.basename; });
+            } else if (typeof value === 'object' && value.class === 'File') {
+              params[key] = value.basename;
             } else {
-              params[key] = inputs[key];
+              params[key] = value;
             }
           }
         }
@@ -57,12 +59,14 @@ export class ExpressionTool extends StepConstruct implements IMappable {
       var params = {};
         for (var key in inputs) {
           if (inputs[key] !== undefined && inputs[key] !== null) { // Check if inputs[key] is set
-            if (Array.isArray(inputs[key]) && inputs[key][0].class === 'File') {
-              params[key] = inputs[key].map(function(file) { return file.basename; });
-            } else if (typeof inputs[key] === 'object' && inputs[key].class === 'File') {
-              params[key] = inputs[key].basename;
+            // * Drop empty slots: a file is there or not, and no run.py reads a null
+            var value = Array.isArray(inputs[key]) ? inputs[key].filter(function(item) { return item !== null && item !== undefined; }) : inputs[key];
+            if (Array.isArray(value) && value.length > 0 && value[0].class === 'File') {
+              params[key] = value.map(function(file) { return file.basename; });
+            } else if (typeof value === 'object' && value.class === 'File') {
+              params[key] = value.basename;
             } else {
-              params[key] = inputs[key].toString();
+              params[key] = value.toString();
             }
           }
         }
@@ -76,6 +80,67 @@ export class ExpressionTool extends StepConstruct implements IMappable {
         };
     }`;
     return expressionScript;
+  }
+
+
+  /**
+   * Build a CWL expression that produces both the parameters JSON file and
+   * computed resource values ({computed_cores, computed_memory}).
+   *
+   * @param resourceFunction  JS function body that receives a `params` object
+   *   and must return `{cores: number, memory: number}`.
+   * @param defaultCores  Fallback cores if the function throws or is missing.
+   * @param defaultMemory Fallback memory (MiB) if the function throws.
+   * @param allStrings    Whether parameter values should be stringified (matches
+   *   makeParametersJsonExpressionAllStrings behaviour).
+   */
+  public static makeParametersAndResourcesExpression(
+    resourceFunction: string,
+    defaultCores: number,
+    defaultMemory: number,
+    allStrings?: boolean,
+  ): string {
+    const valueExpr = allStrings
+      ? 'value.toString()'
+      : 'value';
+
+    return `\${
+      var params = {};
+      for (var key in inputs) {
+        if (inputs[key] !== undefined && inputs[key] !== null) {
+          // * Drop empty slots: a file is there or not, and no run.py reads a null
+          var value = Array.isArray(inputs[key]) ? inputs[key].filter(function(item) { return item !== null && item !== undefined; }) : inputs[key];
+          if (Array.isArray(value) && value.length > 0 && value[0].class === 'File') {
+            params[key] = value.map(function(file) { return file.basename; });
+          } else if (typeof value === 'object' && value.class === 'File') {
+            params[key] = value.basename;
+          } else {
+            params[key] = ${valueExpr};
+          }
+        }
+      }
+
+      var __cores = ${defaultCores};
+      var __memory = ${defaultMemory};
+      try {
+        var __computeResources = function(params) {
+          ${resourceFunction}
+        };
+        var __res = __computeResources(params);
+        if (__res && typeof __res.cores === 'number') __cores = __res.cores;
+        if (__res && typeof __res.memory === 'number') __memory = __res.memory;
+      } catch (e) { /* fallback to defaults */ }
+
+      return {
+        "parameters_file": {
+          "class": "File",
+          "basename": "parameters.txt",
+          "contents": JSON.stringify(params, null, 2)
+        },
+        "computed_cores": __cores,
+        "computed_memory": __memory
+      };
+    }`;
   }
 
 
@@ -109,7 +174,9 @@ export class ExpressionTool extends StepConstruct implements IMappable {
     const shortClass = WdkUtils.getLowercaseInitials(this.stepClass);
     const cwlFile = WdkUtils.newFilePath(dirPath, `${this.id}.${shortClass}.cwl`);
     const synthInfo = SynthFiles.createWithMain(cwlFile);
-    const data = this._toCwlObject().save();
+    // ! Pass relativeUris=false to bypass cwl-ts-auto bug with path.relative() on Windows
+    const data = this._toCwlObject().save(false, '', false);
+    Requirement.enrichCwlDocument(data);
     const yamlString = yaml.dump(data, { noRefs: true });
     WdkUtils.writeToFile(yamlString, cwlFile);
     return synthInfo;
@@ -126,7 +193,10 @@ export class ExpressionTool extends StepConstruct implements IMappable {
    * @returns
    */
   public toMap(): { [key: string]: any } {
-    return this._toCwlObject().save();
+    // ! Pass relativeUris=false to bypass cwl-ts-auto bug with path.relative() on Windows
+    const data = this._toCwlObject().save(false, '', false);
+    Requirement.enrichCwlDocument(data);
+    return data;
   }
 
   /**
@@ -177,7 +247,7 @@ export class ExpressionTool extends StepConstruct implements IMappable {
     if (requirements.length > 0) {
       cwlETool.requirements = [];
       for (const requirement of requirements) {
-        cwlETool.requirements.push(requirement._toCwlObject());
+        cwlETool.requirements.push(requirement._toCwlObject() as any);
       }
     }
 

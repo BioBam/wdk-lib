@@ -3,6 +3,132 @@
 
 ## Structs <a name="Structs" id="Structs"></a>
 
+### AppProps <a name="AppProps" id="wdk-lib.AppProps"></a>
+
+Configuration for the App.
+
+#### Initializer <a name="Initializer" id="wdk-lib.AppProps.Initializer"></a>
+
+```typescript
+import { AppProps } from 'wdk-lib'
+
+const appProps: AppProps = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#wdk-lib.AppProps.property.defaultRegistry">defaultRegistry</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#wdk-lib.AppProps.property.defaultResources">defaultResources</a></code> | <code><a href="#wdk-lib.RequirementProps">RequirementProps</a></code> | *No description.* |
+| <code><a href="#wdk-lib.AppProps.property.outdir">outdir</a></code> | <code>string</code> | *No description.* |
+
+---
+
+##### `defaultRegistry`<sup>Optional</sup> <a name="defaultRegistry" id="wdk-lib.AppProps.property.defaultRegistry"></a>
+
+```typescript
+public readonly defaultRegistry: string;
+```
+
+- *Type:* string
+
+---
+
+##### `defaultResources`<sup>Optional</sup> <a name="defaultResources" id="wdk-lib.AppProps.property.defaultResources"></a>
+
+```typescript
+public readonly defaultResources: RequirementProps;
+```
+
+- *Type:* <a href="#wdk-lib.RequirementProps">RequirementProps</a>
+
+---
+
+##### `outdir`<sup>Optional</sup> <a name="outdir" id="wdk-lib.AppProps.property.outdir"></a>
+
+```typescript
+public readonly outdir: string;
+```
+
+- *Type:* string
+
+---
+
+### CudaRequirementProps <a name="CudaRequirementProps" id="wdk-lib.CudaRequirementProps"></a>
+
+#### Initializer <a name="Initializer" id="wdk-lib.CudaRequirementProps.Initializer"></a>
+
+```typescript
+import { CudaRequirementProps } from 'wdk-lib'
+
+const cudaRequirementProps: CudaRequirementProps = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#wdk-lib.CudaRequirementProps.property.cudaVersionMin">cudaVersionMin</a></code> | <code>string</code> | Minimum CUDA version required, in X.Y format (e.g. "12.2"). |
+| <code><a href="#wdk-lib.CudaRequirementProps.property.cudaComputeCapability">cudaComputeCapability</a></code> | <code>string \| string[]</code> | Minimum CUDA compute capability (e.g. "7.5"), or a list of accepted values. |
+| <code><a href="#wdk-lib.CudaRequirementProps.property.cudaDeviceCountMax">cudaDeviceCountMax</a></code> | <code>string \| number</code> | Maximum number of GPU devices to request. |
+| <code><a href="#wdk-lib.CudaRequirementProps.property.cudaDeviceCountMin">cudaDeviceCountMin</a></code> | <code>string \| number</code> | Minimum number of GPU devices to request. |
+
+---
+
+##### `cudaVersionMin`<sup>Required</sup> <a name="cudaVersionMin" id="wdk-lib.CudaRequirementProps.property.cudaVersionMin"></a>
+
+```typescript
+public readonly cudaVersionMin: string;
+```
+
+- *Type:* string
+
+Minimum CUDA version required, in X.Y format (e.g. "12.2").
+
+---
+
+##### `cudaComputeCapability`<sup>Optional</sup> <a name="cudaComputeCapability" id="wdk-lib.CudaRequirementProps.property.cudaComputeCapability"></a>
+
+```typescript
+public readonly cudaComputeCapability: string | string[];
+```
+
+- *Type:* string | string[]
+
+Minimum CUDA compute capability (e.g. "7.5"), or a list of accepted values.
+
+Defaults to {@link DEFAULT_CUDA_COMPUTE_CAPABILITY} when omitted so emitted
+CWL passes cwltool/Toil validation.
+
+---
+
+##### `cudaDeviceCountMax`<sup>Optional</sup> <a name="cudaDeviceCountMax" id="wdk-lib.CudaRequirementProps.property.cudaDeviceCountMax"></a>
+
+```typescript
+public readonly cudaDeviceCountMax: string | number;
+```
+
+- *Type:* string | number
+
+Maximum number of GPU devices to request.
+
+---
+
+##### `cudaDeviceCountMin`<sup>Optional</sup> <a name="cudaDeviceCountMin" id="wdk-lib.CudaRequirementProps.property.cudaDeviceCountMin"></a>
+
+```typescript
+public readonly cudaDeviceCountMin: string | number;
+```
+
+- *Type:* string | number
+
+Minimum number of GPU devices to request.
+
+Defaults to {@link DEFAULT_CUDA_DEVICE_COUNT_MIN} when omitted.
+
+---
+
 ### InputBinding <a name="InputBinding" id="wdk-lib.InputBinding"></a>
 
 #### Initializer <a name="Initializer" id="wdk-lib.InputBinding.Initializer"></a>
@@ -150,24 +276,24 @@ const requirementProps: RequirementProps = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#wdk-lib.RequirementProps.property.coresMax">coresMax</a></code> | <code>number</code> | Maximum reserved number of CPU cores. |
-| <code><a href="#wdk-lib.RequirementProps.property.coresMin">coresMin</a></code> | <code>number</code> | Minimum reserved number of CPU cores. |
-| <code><a href="#wdk-lib.RequirementProps.property.outdirMax">outdirMax</a></code> | <code>number</code> | Maximum reserved filesystem based storage for the designated output directory, in mebibytes (2**20). |
-| <code><a href="#wdk-lib.RequirementProps.property.outdirMin">outdirMin</a></code> | <code>number</code> | Minimum reserved filesystem based storage for the designated output directory, in mebibytes (2**20). |
-| <code><a href="#wdk-lib.RequirementProps.property.ramMax">ramMax</a></code> | <code>number</code> | Maximum reserved RAM in mebibytes (2**20). |
-| <code><a href="#wdk-lib.RequirementProps.property.ramMin">ramMin</a></code> | <code>number</code> | Minimum reserved RAM in mebibytes (2**20). |
-| <code><a href="#wdk-lib.RequirementProps.property.tmpdirMax">tmpdirMax</a></code> | <code>number</code> | Maximum reserved filesystem based storage for the designated temporary directory, in mebibytes (2**20). |
-| <code><a href="#wdk-lib.RequirementProps.property.tmpdirMin">tmpdirMin</a></code> | <code>number</code> | Minimum reserved filesystem based storage for the designated temporary directory, in mebibytes (2**20). |
+| <code><a href="#wdk-lib.RequirementProps.property.coresMax">coresMax</a></code> | <code>string \| number</code> | Maximum reserved number of CPU cores. |
+| <code><a href="#wdk-lib.RequirementProps.property.coresMin">coresMin</a></code> | <code>string \| number</code> | Minimum reserved number of CPU cores. |
+| <code><a href="#wdk-lib.RequirementProps.property.outdirMax">outdirMax</a></code> | <code>string \| number</code> | Maximum reserved filesystem based storage for the designated output directory, in mebibytes (2**20). |
+| <code><a href="#wdk-lib.RequirementProps.property.outdirMin">outdirMin</a></code> | <code>string \| number</code> | Minimum reserved filesystem based storage for the designated output directory, in mebibytes (2**20). |
+| <code><a href="#wdk-lib.RequirementProps.property.ramMax">ramMax</a></code> | <code>string \| number</code> | Maximum reserved RAM in mebibytes (2**20). |
+| <code><a href="#wdk-lib.RequirementProps.property.ramMin">ramMin</a></code> | <code>string \| number</code> | Minimum reserved RAM in mebibytes (2**20). |
+| <code><a href="#wdk-lib.RequirementProps.property.tmpdirMax">tmpdirMax</a></code> | <code>string \| number</code> | Maximum reserved filesystem based storage for the designated temporary directory, in mebibytes (2**20). |
+| <code><a href="#wdk-lib.RequirementProps.property.tmpdirMin">tmpdirMin</a></code> | <code>string \| number</code> | Minimum reserved filesystem based storage for the designated temporary directory, in mebibytes (2**20). |
 
 ---
 
 ##### `coresMax`<sup>Optional</sup> <a name="coresMax" id="wdk-lib.RequirementProps.property.coresMax"></a>
 
 ```typescript
-public readonly coresMax: number;
+public readonly coresMax: string | number;
 ```
 
-- *Type:* number
+- *Type:* string | number
 
 Maximum reserved number of CPU cores.
 
@@ -176,22 +302,25 @@ Maximum reserved number of CPU cores.
 ##### `coresMin`<sup>Optional</sup> <a name="coresMin" id="wdk-lib.RequirementProps.property.coresMin"></a>
 
 ```typescript
-public readonly coresMin: number;
+public readonly coresMin: string | number;
 ```
 
-- *Type:* number
+- *Type:* string | number
 
 Minimum reserved number of CPU cores.
+
+Accepts a CWL expression string (e.g. `$(inputs.computed_cores)`) for
+dynamic resource allocation.
 
 ---
 
 ##### `outdirMax`<sup>Optional</sup> <a name="outdirMax" id="wdk-lib.RequirementProps.property.outdirMax"></a>
 
 ```typescript
-public readonly outdirMax: number;
+public readonly outdirMax: string | number;
 ```
 
-- *Type:* number
+- *Type:* string | number
 
 Maximum reserved filesystem based storage for the designated output directory, in mebibytes (2**20).
 
@@ -200,10 +329,10 @@ Maximum reserved filesystem based storage for the designated output directory, i
 ##### `outdirMin`<sup>Optional</sup> <a name="outdirMin" id="wdk-lib.RequirementProps.property.outdirMin"></a>
 
 ```typescript
-public readonly outdirMin: number;
+public readonly outdirMin: string | number;
 ```
 
-- *Type:* number
+- *Type:* string | number
 
 Minimum reserved filesystem based storage for the designated output directory, in mebibytes (2**20).
 
@@ -212,10 +341,10 @@ Minimum reserved filesystem based storage for the designated output directory, i
 ##### `ramMax`<sup>Optional</sup> <a name="ramMax" id="wdk-lib.RequirementProps.property.ramMax"></a>
 
 ```typescript
-public readonly ramMax: number;
+public readonly ramMax: string | number;
 ```
 
-- *Type:* number
+- *Type:* string | number
 
 Maximum reserved RAM in mebibytes (2**20).
 
@@ -224,22 +353,25 @@ Maximum reserved RAM in mebibytes (2**20).
 ##### `ramMin`<sup>Optional</sup> <a name="ramMin" id="wdk-lib.RequirementProps.property.ramMin"></a>
 
 ```typescript
-public readonly ramMin: number;
+public readonly ramMin: string | number;
 ```
 
-- *Type:* number
+- *Type:* string | number
 
 Minimum reserved RAM in mebibytes (2**20).
+
+Accepts a CWL expression string (e.g. `$(inputs.computed_memory)`) for
+dynamic resource allocation.
 
 ---
 
 ##### `tmpdirMax`<sup>Optional</sup> <a name="tmpdirMax" id="wdk-lib.RequirementProps.property.tmpdirMax"></a>
 
 ```typescript
-public readonly tmpdirMax: number;
+public readonly tmpdirMax: string | number;
 ```
 
-- *Type:* number
+- *Type:* string | number
 
 Maximum reserved filesystem based storage for the designated temporary directory, in mebibytes (2**20).
 
@@ -248,10 +380,10 @@ Maximum reserved filesystem based storage for the designated temporary directory
 ##### `tmpdirMin`<sup>Optional</sup> <a name="tmpdirMin" id="wdk-lib.RequirementProps.property.tmpdirMin"></a>
 
 ```typescript
-public readonly tmpdirMin: number;
+public readonly tmpdirMin: string | number;
 ```
 
-- *Type:* number
+- *Type:* string | number
 
 Minimum reserved filesystem based storage for the designated temporary directory, in mebibytes (2**20).
 
@@ -273,16 +405,30 @@ const serviceProps: ServiceProps = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
+| <code><a href="#wdk-lib.ServiceProps.property.containerRepository">containerRepository</a></code> | <code>string</code> | Repository where the container image is stored (e.g. 'your-registry.example.com'). This is only the base registry host, not the full image path. |
 | <code><a href="#wdk-lib.ServiceProps.property.label">label</a></code> | <code>string</code> | A descriptive label for the service. |
 | <code><a href="#wdk-lib.ServiceProps.property.serviceId">serviceId</a></code> | <code>string</code> | Unique identifier for the service. |
 | <code><a href="#wdk-lib.ServiceProps.property.serviceVersion">serviceVersion</a></code> | <code>string</code> | Version number of the service. |
 | <code><a href="#wdk-lib.ServiceProps.property.assignedCores">assignedCores</a></code> | <code>number</code> | Optional: Number of CPU cores assigned to the service. |
 | <code><a href="#wdk-lib.ServiceProps.property.assignedMemoryMb">assignedMemoryMb</a></code> | <code>number</code> | Optional: Amount of memory in MB assigned to the service. |
 | <code><a href="#wdk-lib.ServiceProps.property.assignedTempDirMb">assignedTempDirMb</a></code> | <code>number</code> | Optional: Size of the temporary directory in MB. |
-| <code><a href="#wdk-lib.ServiceProps.property.containerRepository">containerRepository</a></code> | <code>string</code> | Optional: Repository where the container image is stored. |
+| <code><a href="#wdk-lib.ServiceProps.property.envVars">envVars</a></code> | <code>{[ key: string ]: string}</code> | Optional: Environment variable overrides for the service step. |
 | <code><a href="#wdk-lib.ServiceProps.property.mountPoint">mountPoint</a></code> | <code>string</code> | Optional: Mount point for the database. |
 | <code><a href="#wdk-lib.ServiceProps.property.parameterValuesAsStrings">parameterValuesAsStrings</a></code> | <code>boolean</code> | Optional: Whether to create all parameter values as strings. |
+| <code><a href="#wdk-lib.ServiceProps.property.resourceFunction">resourceFunction</a></code> | <code>string</code> | Optional: JavaScript function body that computes resource requirements at runtime based on the service parameter values. |
 | <code><a href="#wdk-lib.ServiceProps.property.serviceDatabasePath">serviceDatabasePath</a></code> | <code>string</code> | Optional: Path to the service's database. |
+
+---
+
+##### `containerRepository`<sup>Required</sup> <a name="containerRepository" id="wdk-lib.ServiceProps.property.containerRepository"></a>
+
+```typescript
+public readonly containerRepository: string;
+```
+
+- *Type:* string
+
+Repository where the container image is stored (e.g. 'your-registry.example.com'). This is only the base registry host, not the full image path.
 
 ---
 
@@ -364,17 +510,20 @@ Defaults to 2048 MB if not specified.
 
 ---
 
-##### `containerRepository`<sup>Optional</sup> <a name="containerRepository" id="wdk-lib.ServiceProps.property.containerRepository"></a>
+##### `envVars`<sup>Optional</sup> <a name="envVars" id="wdk-lib.ServiceProps.property.envVars"></a>
 
 ```typescript
-public readonly containerRepository: string;
+public readonly envVars: {[ key: string ]: string};
 ```
 
-- *Type:* string
+- *Type:* {[ key: string ]: string}
 
-Optional: Repository where the container image is stored.
+Optional: Environment variable overrides for the service step.
 
-This is only the base repository, not the full image path.
+CloudService provides sensible defaults for the standard env vars
+(AWS_BATCH_JOB_ID, BUCKET_NAME, DEV_* paths, BATCH_MEMORY, BATCH_CPU, etc.).
+Any key provided here will override the corresponding default value.
+Additional keys not in the default set will be added as extra env vars.
 
 ---
 
@@ -404,6 +553,36 @@ Look at how they are used currently.
 
 ---
 
+##### `resourceFunction`<sup>Optional</sup> <a name="resourceFunction" id="wdk-lib.ServiceProps.property.resourceFunction"></a>
+
+```typescript
+public readonly resourceFunction: string;
+```
+
+- *Type:* string
+
+Optional: JavaScript function body that computes resource requirements at runtime based on the service parameter values.
+
+The function receives a
+`params` object whose keys are the parameter names and should return
+`{cores: number, memory: number}`.
+
+When set, the CWL ResourceRequirement on the service step uses expressions
+that reference the computed values instead of static numbers. The
+parameters ExpressionTool is extended to evaluate this function and output
+`computed_cores` and `computed_memory` alongside the `parameters_file`.
+
+Example:
+```
+var cores = 4; var memory = 8192;
+if (params.database && params.database.indexOf('nr') !== -1) {
+  cores = 8; memory = 16384;
+}
+return {cores: cores, memory: memory};
+```
+
+---
+
 ##### `serviceDatabasePath`<sup>Optional</sup> <a name="serviceDatabasePath" id="wdk-lib.ServiceProps.property.serviceDatabasePath"></a>
 
 ```typescript
@@ -416,6 +595,95 @@ Optional: Path to the service's database.
 
 ---
 
+### SynthManifest <a name="SynthManifest" id="wdk-lib.SynthManifest"></a>
+
+#### Initializer <a name="Initializer" id="wdk-lib.SynthManifest.Initializer"></a>
+
+```typescript
+import { SynthManifest } from 'wdk-lib'
+
+const synthManifest: SynthManifest = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#wdk-lib.SynthManifest.property.outdir">outdir</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#wdk-lib.SynthManifest.property.version">version</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#wdk-lib.SynthManifest.property.workflows">workflows</a></code> | <code><a href="#wdk-lib.WorkflowManifestEntry">WorkflowManifestEntry</a>[]</code> | *No description.* |
+
+---
+
+##### `outdir`<sup>Required</sup> <a name="outdir" id="wdk-lib.SynthManifest.property.outdir"></a>
+
+```typescript
+public readonly outdir: string;
+```
+
+- *Type:* string
+
+---
+
+##### `version`<sup>Required</sup> <a name="version" id="wdk-lib.SynthManifest.property.version"></a>
+
+```typescript
+public readonly version: string;
+```
+
+- *Type:* string
+
+---
+
+##### `workflows`<sup>Required</sup> <a name="workflows" id="wdk-lib.SynthManifest.property.workflows"></a>
+
+```typescript
+public readonly workflows: WorkflowManifestEntry[];
+```
+
+- *Type:* <a href="#wdk-lib.WorkflowManifestEntry">WorkflowManifestEntry</a>[]
+
+---
+
+### WorkflowManifestEntry <a name="WorkflowManifestEntry" id="wdk-lib.WorkflowManifestEntry"></a>
+
+#### Initializer <a name="Initializer" id="wdk-lib.WorkflowManifestEntry.Initializer"></a>
+
+```typescript
+import { WorkflowManifestEntry } from 'wdk-lib'
+
+const workflowManifestEntry: WorkflowManifestEntry = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#wdk-lib.WorkflowManifestEntry.property.files">files</a></code> | <code>string[]</code> | *No description.* |
+| <code><a href="#wdk-lib.WorkflowManifestEntry.property.id">id</a></code> | <code>string</code> | *No description.* |
+
+---
+
+##### `files`<sup>Required</sup> <a name="files" id="wdk-lib.WorkflowManifestEntry.property.files"></a>
+
+```typescript
+public readonly files: string[];
+```
+
+- *Type:* string[]
+
+---
+
+##### `id`<sup>Required</sup> <a name="id" id="wdk-lib.WorkflowManifestEntry.property.id"></a>
+
+```typescript
+public readonly id: string;
+```
+
+- *Type:* string
+
+---
+
 ## Classes <a name="Classes" id="Classes"></a>
 
 ### App <a name="App" id="wdk-lib.App"></a>
@@ -425,11 +693,18 @@ Optional: Path to the service's database.
 ```typescript
 import { App } from 'wdk-lib'
 
-new App()
+new App(props?: string | AppProps)
 ```
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
+| <code><a href="#wdk-lib.App.Initializer.parameter.props">props</a></code> | <code>string \| <a href="#wdk-lib.AppProps">AppProps</a></code> | *No description.* |
+
+---
+
+##### `props`<sup>Optional</sup> <a name="props" id="wdk-lib.App.Initializer.parameter.props"></a>
+
+- *Type:* string | <a href="#wdk-lib.AppProps">AppProps</a>
 
 ---
 
@@ -439,7 +714,7 @@ new App()
 | --- | --- |
 | <code><a href="#wdk-lib.App.addMetadata">addMetadata</a></code> | Add metadata to this construct. |
 | <code><a href="#wdk-lib.App.findNodesWithMetadata">findNodesWithMetadata</a></code> | Traverses the construct tree and returns an array of nodes that have the given metadata key-value pair. |
-| <code><a href="#wdk-lib.App.synth">synth</a></code> | *No description.* |
+| <code><a href="#wdk-lib.App.synth">synth</a></code> | Validate the construct tree and synthesize all workflows to CWL files. |
 
 ---
 
@@ -496,8 +771,13 @@ The metadata value to match (optional).
 ##### `synth` <a name="synth" id="wdk-lib.App.synth"></a>
 
 ```typescript
-public synth(): void
+public synth(): SynthManifest
 ```
+
+Validate the construct tree and synthesize all workflows to CWL files.
+
+Each workflow gets its own subdirectory under the output directory.
+Returns a manifest describing all files written.
 
 
 #### Properties <a name="Properties" id="Properties"></a>
@@ -507,6 +787,9 @@ public synth(): void
 | <code><a href="#wdk-lib.App.property.metadata">metadata</a></code> | <code>{[ key: string ]: any}</code> | Get metadata for this construct. |
 | <code><a href="#wdk-lib.App.property.scope">scope</a></code> | <code><a href="#wdk-lib.Construct">Construct</a></code> | The scope in which this construct is defined. |
 | <code><a href="#wdk-lib.App.property.id">id</a></code> | <code>string</code> | Unique identifier for the construct in it's scope. |
+| <code><a href="#wdk-lib.App.property.outdir">outdir</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#wdk-lib.App.property.defaultRegistry">defaultRegistry</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#wdk-lib.App.property.defaultResources">defaultResources</a></code> | <code><a href="#wdk-lib.RequirementProps">RequirementProps</a></code> | *No description.* |
 
 ---
 
@@ -545,6 +828,36 @@ public readonly id: string;
 Unique identifier for the construct in it's scope.
 
 set or update the id of this construct
+
+---
+
+##### `outdir`<sup>Required</sup> <a name="outdir" id="wdk-lib.App.property.outdir"></a>
+
+```typescript
+public readonly outdir: string;
+```
+
+- *Type:* string
+
+---
+
+##### `defaultRegistry`<sup>Optional</sup> <a name="defaultRegistry" id="wdk-lib.App.property.defaultRegistry"></a>
+
+```typescript
+public readonly defaultRegistry: string;
+```
+
+- *Type:* string
+
+---
+
+##### `defaultResources`<sup>Optional</sup> <a name="defaultResources" id="wdk-lib.App.property.defaultResources"></a>
+
+```typescript
+public readonly defaultResources: RequirementProps;
+```
+
+- *Type:* <a href="#wdk-lib.RequirementProps">RequirementProps</a>
 
 ---
 
@@ -1473,6 +1786,7 @@ Convert the object to a map representation following the CWL specification.
 | **Name** | **Description** |
 | --- | --- |
 | <code><a href="#wdk-lib.CloudService.basicProps">basicProps</a></code> | *No description.* |
+| <code><a href="#wdk-lib.CloudService.create">create</a></code> | Create a standalone workflow without an explicit App or parent scope. |
 
 ---
 
@@ -1483,6 +1797,24 @@ import { CloudService } from 'wdk-lib'
 
 CloudService.basicProps()
 ```
+
+##### `create` <a name="create" id="wdk-lib.CloudService.create"></a>
+
+```typescript
+import { CloudService } from 'wdk-lib'
+
+CloudService.create(id: string)
+```
+
+Create a standalone workflow without an explicit App or parent scope.
+
+Useful for quick scripts and single-workflow programs.
+
+###### `id`<sup>Required</sup> <a name="id" id="wdk-lib.CloudService.create.parameter.id"></a>
+
+- *Type:* string
+
+---
 
 #### Properties <a name="Properties" id="Properties"></a>
 
@@ -2284,8 +2616,51 @@ Specify a custom JavaScript expression for this ExpressionTool.
 
 | **Name** | **Description** |
 | --- | --- |
+| <code><a href="#wdk-lib.ExpressionTool.makeParametersAndResourcesExpression">makeParametersAndResourcesExpression</a></code> | Build a CWL expression that produces both the parameters JSON file and computed resource values ({computed_cores, computed_memory}). |
 | <code><a href="#wdk-lib.ExpressionTool.makeParametersJsonExpression">makeParametersJsonExpression</a></code> | Create a CWL expression script that generates a JSON file with the parameters of the tool. |
 | <code><a href="#wdk-lib.ExpressionTool.makeParametersJsonExpressionAllStrings">makeParametersJsonExpressionAllStrings</a></code> | Create a CWL expression script that generates a JSON file with the parameters of the tool. |
+
+---
+
+##### `makeParametersAndResourcesExpression` <a name="makeParametersAndResourcesExpression" id="wdk-lib.ExpressionTool.makeParametersAndResourcesExpression"></a>
+
+```typescript
+import { ExpressionTool } from 'wdk-lib'
+
+ExpressionTool.makeParametersAndResourcesExpression(resourceFunction: string, defaultCores: number, defaultMemory: number, allStrings?: boolean)
+```
+
+Build a CWL expression that produces both the parameters JSON file and computed resource values ({computed_cores, computed_memory}).
+
+###### `resourceFunction`<sup>Required</sup> <a name="resourceFunction" id="wdk-lib.ExpressionTool.makeParametersAndResourcesExpression.parameter.resourceFunction"></a>
+
+- *Type:* string
+
+JS function body that receives a `params` object and must return `{cores: number, memory: number}`.
+
+---
+
+###### `defaultCores`<sup>Required</sup> <a name="defaultCores" id="wdk-lib.ExpressionTool.makeParametersAndResourcesExpression.parameter.defaultCores"></a>
+
+- *Type:* number
+
+Fallback cores if the function throws or is missing.
+
+---
+
+###### `defaultMemory`<sup>Required</sup> <a name="defaultMemory" id="wdk-lib.ExpressionTool.makeParametersAndResourcesExpression.parameter.defaultMemory"></a>
+
+- *Type:* number
+
+Fallback memory (MiB) if the function throws.
+
+---
+
+###### `allStrings`<sup>Optional</sup> <a name="allStrings" id="wdk-lib.ExpressionTool.makeParametersAndResourcesExpression.parameter.allStrings"></a>
+
+- *Type:* boolean
+
+Whether parameter values should be stringified (matches makeParametersJsonExpressionAllStrings behaviour).
 
 ---
 
@@ -2781,8 +3156,51 @@ Specify a custom JavaScript expression for this ExpressionTool.
 
 | **Name** | **Description** |
 | --- | --- |
+| <code><a href="#wdk-lib.FirstOrNullExpressionTool.makeParametersAndResourcesExpression">makeParametersAndResourcesExpression</a></code> | Build a CWL expression that produces both the parameters JSON file and computed resource values ({computed_cores, computed_memory}). |
 | <code><a href="#wdk-lib.FirstOrNullExpressionTool.makeParametersJsonExpression">makeParametersJsonExpression</a></code> | Create a CWL expression script that generates a JSON file with the parameters of the tool. |
 | <code><a href="#wdk-lib.FirstOrNullExpressionTool.makeParametersJsonExpressionAllStrings">makeParametersJsonExpressionAllStrings</a></code> | Create a CWL expression script that generates a JSON file with the parameters of the tool. |
+
+---
+
+##### `makeParametersAndResourcesExpression` <a name="makeParametersAndResourcesExpression" id="wdk-lib.FirstOrNullExpressionTool.makeParametersAndResourcesExpression"></a>
+
+```typescript
+import { FirstOrNullExpressionTool } from 'wdk-lib'
+
+FirstOrNullExpressionTool.makeParametersAndResourcesExpression(resourceFunction: string, defaultCores: number, defaultMemory: number, allStrings?: boolean)
+```
+
+Build a CWL expression that produces both the parameters JSON file and computed resource values ({computed_cores, computed_memory}).
+
+###### `resourceFunction`<sup>Required</sup> <a name="resourceFunction" id="wdk-lib.FirstOrNullExpressionTool.makeParametersAndResourcesExpression.parameter.resourceFunction"></a>
+
+- *Type:* string
+
+JS function body that receives a `params` object and must return `{cores: number, memory: number}`.
+
+---
+
+###### `defaultCores`<sup>Required</sup> <a name="defaultCores" id="wdk-lib.FirstOrNullExpressionTool.makeParametersAndResourcesExpression.parameter.defaultCores"></a>
+
+- *Type:* number
+
+Fallback cores if the function throws or is missing.
+
+---
+
+###### `defaultMemory`<sup>Required</sup> <a name="defaultMemory" id="wdk-lib.FirstOrNullExpressionTool.makeParametersAndResourcesExpression.parameter.defaultMemory"></a>
+
+- *Type:* number
+
+Fallback memory (MiB) if the function throws.
+
+---
+
+###### `allStrings`<sup>Optional</sup> <a name="allStrings" id="wdk-lib.FirstOrNullExpressionTool.makeParametersAndResourcesExpression.parameter.allStrings"></a>
+
+- *Type:* boolean
+
+Whether parameter values should be stringified (matches makeParametersJsonExpressionAllStrings behaviour).
 
 ---
 
@@ -4499,6 +4917,11 @@ const output = Output.file(root, 'myOutput')
                    .withGlob('*.txt')
                    .loadContents()
                    .outputEval('$(self[0].contents)');
+
+// * Also supports multiple glob patterns:
+const outputFiles = Output.fileArray(root, 'outputFiles')
+                          .withGlob(['*.txt', '*.log'])
+                          .loadContents();
 ```
 
 
@@ -4705,16 +5128,18 @@ Converts the output's properties into a map format.
 ##### `withGlob` <a name="withGlob" id="wdk-lib.Output.withGlob"></a>
 
 ```typescript
-public withGlob(glob: string): Output
+public withGlob(glob: string | string[]): Output
 ```
 
 Specifies a glob pattern to locate output files.
 
 ###### `glob`<sup>Required</sup> <a name="glob" id="wdk-lib.Output.withGlob.parameter.glob"></a>
 
-- *Type:* string
+- *Type:* string | string[]
 
-The glob pattern.
+The glob pattern(s).
+
+Can be a single string or an array of strings for multiple patterns.
 
 ---
 
@@ -5698,8 +6123,51 @@ Specify a custom JavaScript expression for this ExpressionTool.
 
 | **Name** | **Description** |
 | --- | --- |
+| <code><a href="#wdk-lib.RenameExpressionTool.makeParametersAndResourcesExpression">makeParametersAndResourcesExpression</a></code> | Build a CWL expression that produces both the parameters JSON file and computed resource values ({computed_cores, computed_memory}). |
 | <code><a href="#wdk-lib.RenameExpressionTool.makeParametersJsonExpression">makeParametersJsonExpression</a></code> | Create a CWL expression script that generates a JSON file with the parameters of the tool. |
 | <code><a href="#wdk-lib.RenameExpressionTool.makeParametersJsonExpressionAllStrings">makeParametersJsonExpressionAllStrings</a></code> | Create a CWL expression script that generates a JSON file with the parameters of the tool. |
+
+---
+
+##### `makeParametersAndResourcesExpression` <a name="makeParametersAndResourcesExpression" id="wdk-lib.RenameExpressionTool.makeParametersAndResourcesExpression"></a>
+
+```typescript
+import { RenameExpressionTool } from 'wdk-lib'
+
+RenameExpressionTool.makeParametersAndResourcesExpression(resourceFunction: string, defaultCores: number, defaultMemory: number, allStrings?: boolean)
+```
+
+Build a CWL expression that produces both the parameters JSON file and computed resource values ({computed_cores, computed_memory}).
+
+###### `resourceFunction`<sup>Required</sup> <a name="resourceFunction" id="wdk-lib.RenameExpressionTool.makeParametersAndResourcesExpression.parameter.resourceFunction"></a>
+
+- *Type:* string
+
+JS function body that receives a `params` object and must return `{cores: number, memory: number}`.
+
+---
+
+###### `defaultCores`<sup>Required</sup> <a name="defaultCores" id="wdk-lib.RenameExpressionTool.makeParametersAndResourcesExpression.parameter.defaultCores"></a>
+
+- *Type:* number
+
+Fallback cores if the function throws or is missing.
+
+---
+
+###### `defaultMemory`<sup>Required</sup> <a name="defaultMemory" id="wdk-lib.RenameExpressionTool.makeParametersAndResourcesExpression.parameter.defaultMemory"></a>
+
+- *Type:* number
+
+Fallback memory (MiB) if the function throws.
+
+---
+
+###### `allStrings`<sup>Optional</sup> <a name="allStrings" id="wdk-lib.RenameExpressionTool.makeParametersAndResourcesExpression.parameter.allStrings"></a>
+
+- *Type:* boolean
+
+Whether parameter values should be stringified (matches makeParametersJsonExpressionAllStrings behaviour).
 
 ---
 
@@ -6142,7 +6610,9 @@ public toMap(): {[ key: string ]: any}
 
 | **Name** | **Description** |
 | --- | --- |
+| <code><a href="#wdk-lib.Requirement.cuda">cuda</a></code> | Require NVIDIA CUDA GPU acceleration for this process. |
 | <code><a href="#wdk-lib.Requirement.docker">docker</a></code> | *No description.* |
+| <code><a href="#wdk-lib.Requirement.enrichCwlDocument">enrichCwlDocument</a></code> | Inject `$namespaces` into a serialized CWL document when cwltool extensions are present. |
 | <code><a href="#wdk-lib.Requirement.envVar">envVar</a></code> | *No description.* |
 | <code><a href="#wdk-lib.Requirement.initialWorkDir">initialWorkDir</a></code> | *No description.* |
 | <code><a href="#wdk-lib.Requirement.inlineJavascript">inlineJavascript</a></code> | *No description.* |
@@ -6152,6 +6622,31 @@ public toMap(): {[ key: string ]: any}
 | <code><a href="#wdk-lib.Requirement.scatterFeature">scatterFeature</a></code> | *No description.* |
 | <code><a href="#wdk-lib.Requirement.stepInputExpression">stepInputExpression</a></code> | *No description.* |
 | <code><a href="#wdk-lib.Requirement.subworkflowFeature">subworkflowFeature</a></code> | *No description.* |
+
+---
+
+##### `cuda` <a name="cuda" id="wdk-lib.Requirement.cuda"></a>
+
+```typescript
+import { Requirement } from 'wdk-lib'
+
+Requirement.cuda(scope: Construct, props: CudaRequirementProps)
+```
+
+Require NVIDIA CUDA GPU acceleration for this process.
+
+Emits a `cwltool:CUDARequirement` extension understood by Toil/cwltool.
+Pair with a CUDA-capable `DockerRequirement` image on the same tool.
+
+###### `scope`<sup>Required</sup> <a name="scope" id="wdk-lib.Requirement.cuda.parameter.scope"></a>
+
+- *Type:* <a href="#wdk-lib.Construct">Construct</a>
+
+---
+
+###### `props`<sup>Required</sup> <a name="props" id="wdk-lib.Requirement.cuda.parameter.props"></a>
+
+- *Type:* <a href="#wdk-lib.CudaRequirementProps">CudaRequirementProps</a>
 
 ---
 
@@ -6172,6 +6667,24 @@ Requirement.docker(scope: Construct, dockerImage: string)
 ###### `dockerImage`<sup>Required</sup> <a name="dockerImage" id="wdk-lib.Requirement.docker.parameter.dockerImage"></a>
 
 - *Type:* string
+
+---
+
+##### `enrichCwlDocument` <a name="enrichCwlDocument" id="wdk-lib.Requirement.enrichCwlDocument"></a>
+
+```typescript
+import { Requirement } from 'wdk-lib'
+
+Requirement.enrichCwlDocument(doc: {[ key: string ]: any})
+```
+
+Inject `$namespaces` into a serialized CWL document when cwltool extensions are present.
+
+Recurses into embedded workflow step `run` documents.
+
+###### `doc`<sup>Required</sup> <a name="doc" id="wdk-lib.Requirement.enrichCwlDocument.parameter.doc"></a>
+
+- *Type:* {[ key: string ]: any}
 
 ---
 
@@ -8973,6 +9486,7 @@ Convert the object to a map representation following the CWL specification.
 | **Name** | **Description** |
 | --- | --- |
 | <code><a href="#wdk-lib.Workflow.basicProps">basicProps</a></code> | *No description.* |
+| <code><a href="#wdk-lib.Workflow.create">create</a></code> | Create a standalone workflow without an explicit App or parent scope. |
 
 ---
 
@@ -8983,6 +9497,24 @@ import { Workflow } from 'wdk-lib'
 
 Workflow.basicProps()
 ```
+
+##### `create` <a name="create" id="wdk-lib.Workflow.create"></a>
+
+```typescript
+import { Workflow } from 'wdk-lib'
+
+Workflow.create(id: string)
+```
+
+Create a standalone workflow without an explicit App or parent scope.
+
+Useful for quick scripts and single-workflow programs.
+
+###### `id`<sup>Required</sup> <a name="id" id="wdk-lib.Workflow.create.parameter.id"></a>
+
+- *Type:* string
+
+---
 
 #### Properties <a name="Properties" id="Properties"></a>
 
@@ -10069,6 +10601,7 @@ Intended use case: It is valid to have more than one source, but sources are con
 | <code><a href="#wdk-lib.ToolRequirementType.RESOURCE_REQUIREMENT">RESOURCE_REQUIREMENT</a></code> | *No description.* |
 | <code><a href="#wdk-lib.ToolRequirementType.SCATTER_FEATURE">SCATTER_FEATURE</a></code> | *No description.* |
 | <code><a href="#wdk-lib.ToolRequirementType.MULTIPLE_INPUT_FEATURE">MULTIPLE_INPUT_FEATURE</a></code> | *No description.* |
+| <code><a href="#wdk-lib.ToolRequirementType.CUDA_REQUIREMENT">CUDA_REQUIREMENT</a></code> | *No description.* |
 
 ---
 
@@ -10118,6 +10651,11 @@ Intended use case: It is valid to have more than one source, but sources are con
 
 
 ##### `MULTIPLE_INPUT_FEATURE` <a name="MULTIPLE_INPUT_FEATURE" id="wdk-lib.ToolRequirementType.MULTIPLE_INPUT_FEATURE"></a>
+
+---
+
+
+##### `CUDA_REQUIREMENT` <a name="CUDA_REQUIREMENT" id="wdk-lib.ToolRequirementType.CUDA_REQUIREMENT"></a>
 
 ---
 

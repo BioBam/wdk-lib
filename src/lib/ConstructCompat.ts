@@ -14,14 +14,29 @@ export class Construct extends AWSConstruct {
    * the constructs library.
    * @internal
    */
-  public static _uniqueChildId(scope: AWSConstruct, base: string): string {
-    const taken = (candidate: string) => scope.node.children.some(
+  public static _uniqueChildId(scope: AWSConstruct, base: string, kind?: any): string {
+    // Only siblings of the same kind clash in the generated CWL: an input and
+    // an output may share an id.
+    const siblings = scope.node.children.filter(child => kind === undefined || child instanceof kind);
+    const taken = (candidate: string) => siblings.some(
       child => child.node.id === candidate || (child as any).id === candidate);
     let id = base;
     for (let n = 2; taken(id); n++) {
       id = `${base}_${n}`;
     }
     return id;
+  }
+
+  /**
+   * Construct tree id for a parameter called `id`. CWL keeps inputs and outputs
+   * in separate namespaces, the construct tree has a single one, so when a
+   * sibling of another kind already uses the id the tree id gets a suffix.
+   * Two siblings of the same kind still raise the duplicate-id error.
+   * @internal
+   */
+  public static _parameterNodeId(scope: AWSConstruct | undefined, id: string, kind: any, suffix: string): string {
+    const clash = scope?.node?.tryFindChild(id);
+    return clash && !(clash instanceof kind) ? `${id}-${suffix}` : id;
   }
 
   private _metadata: { [key: string]: any };

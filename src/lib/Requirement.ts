@@ -3,39 +3,84 @@ import { Construct } from './ConstructCompat';
 import { ToolRequirementType } from './ToolRequirementType';
 
 
+/** Namespace URI for cwltool CWL extensions (e.g. CUDARequirement). */
+export const CWLTOOL_NAMESPACE_URI = 'http://commonwl.org/cwltool#';
+
+/**
+ * Default minimum CUDA compute capability emitted when callers omit
+ * `cudaComputeCapability`.
+ *
+ * cwltool requires this field for strict validation. A single value is treated
+ * as a minimum; GPUs with higher capability are also accepted. The cwltool
+ * reference example uses a similarly permissive floor (3.0); 3.5 keeps
+ * validation happy without excluding modern cloud GPUs.
+ */
+export const DEFAULT_CUDA_COMPUTE_CAPABILITY = '3.5';
+
+/** Default minimum GPU count, matching cwltool's CUDARequirement schema default. */
+export const DEFAULT_CUDA_DEVICE_COUNT_MIN = 1;
+
+export interface CudaRequirementProps {
+  /**
+   * Minimum CUDA version required, in X.Y format (e.g. "12.2").
+   */
+  readonly cudaVersionMin: string;
+  /**
+   * Minimum CUDA compute capability (e.g. "7.5"), or a list of accepted values.
+   *
+   * Defaults to {@link DEFAULT_CUDA_COMPUTE_CAPABILITY} when omitted so emitted
+   * CWL passes cwltool/Toil validation.
+   */
+  readonly cudaComputeCapability?: string | string[];
+  /**
+   * Minimum number of GPU devices to request.
+   *
+   * Defaults to {@link DEFAULT_CUDA_DEVICE_COUNT_MIN} when omitted.
+   */
+  readonly cudaDeviceCountMin?: number | string;
+  /**
+   * Maximum number of GPU devices to request.
+   */
+  readonly cudaDeviceCountMax?: number | string;
+}
+
 export interface RequirementProps {
   /**
-   * Minimum reserved RAM in mebibytes (2**20)
+   * Minimum reserved RAM in mebibytes (2**20).
+   * Accepts a CWL expression string (e.g. `$(inputs.computed_memory)`) for
+   * dynamic resource allocation.
    */
-  readonly ramMin?: number;
+  readonly ramMin?: number | string;
   /**
    * Maximum reserved RAM in mebibytes (2**20)
    */
-  readonly ramMax?: number;
+  readonly ramMax?: number | string;
   /**
-   * Minimum reserved number of CPU cores
+   * Minimum reserved number of CPU cores.
+   * Accepts a CWL expression string (e.g. `$(inputs.computed_cores)`) for
+   * dynamic resource allocation.
    */
-  readonly coresMin?: number;
+  readonly coresMin?: number | string;
   /**
    * Maximum reserved number of CPU cores
    */
-  readonly coresMax?: number;
+  readonly coresMax?: number | string;
   /**
    * Minimum reserved filesystem based storage for the designated temporary directory, in mebibytes (2**20)
    */
-  readonly tmpdirMin?: number;
+  readonly tmpdirMin?: number | string;
   /**
    * Maximum reserved filesystem based storage for the designated temporary directory, in mebibytes (2**20)
    */
-  readonly tmpdirMax?: number;
+  readonly tmpdirMax?: number | string;
   /**
    * Minimum reserved filesystem based storage for the designated output directory, in mebibytes (2**20)
    */
-  readonly outdirMin?: number;
+  readonly outdirMin?: number | string;
   /**
    * Maximum reserved filesystem based storage for the designated output directory, in mebibytes (2**20)
    */
-  readonly outdirMax?: number;
+  readonly outdirMax?: number | string;
 }
 
 export class Requirement extends Construct {
@@ -90,6 +135,86 @@ export class Requirement extends Construct {
     const toolRequirement = new Requirement(scope, ToolRequirementType.DOCKER);
     toolRequirement._data.dockerPull = dockerImage;
     return toolRequirement;
+  }
+
+  /**
+   * Require NVIDIA CUDA GPU acceleration for this process.
+   *
+   * Emits a `cwltool:CUDARequirement` extension understood by Toil/cwltool.
+   * Pair with a CUDA-capable `DockerRequirement` image on the same tool.
+   */
+  public static cuda(scope: Construct, props: CudaRequirementProps): Requirement {
+    const toolRequirement = new Requirement(scope, ToolRequirementType.CUDA_REQUIREMENT);
+    toolRequirement._data = { ...props };
+    return toolRequirement;
+  }
+
+  /**
+   * Inject `$namespaces` into a serialized CWL document when cwltool extensions
+   * are present. Recurses into embedded workflow step `run` documents.
+   */
+  public static enrichCwlDocument(doc: { [key: string]: any }): void {
+    if (!doc || typeof doc !== 'object') {
+      return;
+    }
+
+    if (Requirement.documentDeclaresCwltoolExtension(doc)) {
+      doc.$namespaces = {
+        ...(doc.$namespaces ?? {}),
+        cwltool: CWLTOOL_NAMESPACE_URI,
+      };
+    }
+
+    const steps = doc.steps;
+    if (!Array.isArray(steps)) {
+      return;
+    }
+
+    for (const step of steps) {
+      const run = step?.run;
+      if (run && typeof run === 'object') {
+        Requirement.enrichCwlDocument(run);
+      }
+    }
+  }
+
+  private static documentDeclaresCwltoolExtension(doc: { [key: string]: any }): boolean {
+    const requirements = Requirement.collectProcessRequirements(doc);
+    return requirements.some(
+      requirement => requirement?.class === ToolRequirementType.CUDA_REQUIREMENT,
+    );
+  }
+
+  private static collectProcessRequirements(doc: { [key: string]: any }): { class?: string }[] {
+    const requirements = doc.requirements;
+    const hints = doc.hints;
+    const collected: { class?: string }[] = [];
+
+    if (Array.isArray(requirements)) {
+      collected.push(...requirements);
+    }
+    if (Array.isArray(hints)) {
+      collected.push(...hints);
+    }
+
+    return collected;
+  }
+
+  private static buildCudaRequirementRecord(
+    props: CudaRequirementProps,
+  ): { [key: string]: string | number | string[] } {
+    const record: { [key: string]: string | number | string[] } = {
+      class: ToolRequirementType.CUDA_REQUIREMENT,
+      cudaVersionMin: props.cudaVersionMin,
+      cudaComputeCapability: props.cudaComputeCapability ?? DEFAULT_CUDA_COMPUTE_CAPABILITY,
+      cudaDeviceCountMin: props.cudaDeviceCountMin ?? DEFAULT_CUDA_DEVICE_COUNT_MIN,
+    };
+
+    if (props.cudaDeviceCountMax !== undefined) {
+      record.cudaDeviceCountMax = props.cudaDeviceCountMax;
+    }
+
+    return record;
   }
 
   private _requirementType: string;
@@ -173,7 +298,11 @@ export class Requirement extends Construct {
 
 
   public toMap(): { [key: string]: any } {
-    return this._toCwlObject().save();
+    const cwlObject = this._toCwlObject();
+    if (typeof (cwlObject as { save?: () => { [key: string]: any } }).save === 'function') {
+      return (cwlObject as { save: () => { [key: string]: any } }).save();
+    }
+    return cwlObject as { [key: string]: any };
   }
 
   /**
@@ -189,7 +318,8 @@ export class Requirement extends Construct {
     | cwl.StepInputExpressionRequirement
     | cwl.InitialWorkDirRequirement
     | cwl.NetworkAccess
-    | cwl.DockerRequirement {
+    | cwl.DockerRequirement
+    | { [key: string]: string | number | string[] } {
 
     switch (this._requirementType) {
       case ToolRequirementType.SUBWORKFLOW_FEATURE:
@@ -220,6 +350,8 @@ export class Requirement extends Construct {
         return new cwl.DockerRequirement({
           dockerPull: this._data.dockerPull,
         });
+      case ToolRequirementType.CUDA_REQUIREMENT:
+        return Requirement.buildCudaRequirementRecord(this._data as CudaRequirementProps);
       default:
         throw new Error(`Unknown requirement type ${this._requirementType}`);
     }

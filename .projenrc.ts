@@ -43,4 +43,6 @@ project.annotateGenerated(`/${mdApiJava}`);
 
 // -- end generate java API documentation
 
+project.gitignore.exclude('.DS_Store');
+
 project.synth();

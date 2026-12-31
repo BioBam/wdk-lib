@@ -1,10 +1,16 @@
 import type { createMetro } from './metro';
 import type { ViewerModel, ViewerNode } from './model';
 
-/** How a step went in one run of the workflow. */
+/** What the metro map shows about a step: how it went in a run, how it compares, or what became of it. */
 export interface StepRun {
-  /** `unknown` when a run left no trace of the step. */
-  state: 'done' | 'failed' | 'running' | 'waiting' | 'skipped' | 'unknown';
+  /**
+   * How it went in one run: `unknown` when the run left no trace of the step.
+   * Between two versions of the workflow: `added`, `removed`, `changed` or `same`.
+   * Over many runs: `level`, colored by its `level`.
+   */
+  state: 'done' | 'failed' | 'running' | 'waiting' | 'skipped' | 'unknown' | 'added' | 'removed' | 'changed' | 'same' | 'level';
+  /** From 0 (little) to 4 (much), for the state `level`. */
+  level?: number;
   /** Written under the name of the station, e.g. how long it took. */
   note?: string;
 }
@@ -23,7 +29,7 @@ export interface ViewState {
   metro: boolean;
   /** On the metro map, also draw direct links between stations that a line already joins. */
   shortcuts: boolean;
-  /** Show one run of the workflow on the metro map: how each step went, by its id. */
+  /** What to show about each step on the metro map, by its id. */
   run?: { [id: string]: StepRun };
 }
 
@@ -165,6 +171,17 @@ export function createRenderer(ElkWorker: any, metroMap: typeof createMetro): Re
 .wdk .station.done .main{fill:#2da44e}
 .wdk .station.failed .main{fill:#d1242f}
 .wdk .station.running .main{fill:#0a7bd1}
+.wdk .station.added .main{fill:#2da44e}
+.wdk .station.removed .main{fill:var(--card);stroke:#d1242f;stroke-dasharray:3 2}
+.wdk .station.changed .main{fill:#e0a100}
+.wdk .station.removed .stop{fill:#d1242f;text-decoration:line-through}
+.wdk .station.removed .sub{text-decoration:none}
+.wdk .station.same .stop{fill:var(--muted);font-weight:400}
+.wdk .station.level-0 .main{fill:#fdebd3}
+.wdk .station.level-1 .main{fill:#fbc583}
+.wdk .station.level-2 .main{fill:#f28e3c}
+.wdk .station.level-3 .main{fill:#cf5510}
+.wdk .station.level-4 .main{fill:#7f2704}
 .wdk .station.running .main{animation:wdk-pulse 1.4s ease-in-out infinite}
 .wdk .station.failed .sub{fill:#d1242f;font-weight:600}
 .wdk .station.waiting .main,.wdk .station.skipped .main,.wdk .station.unknown .main{stroke:var(--edge);stroke-width:1.6}

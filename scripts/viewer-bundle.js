@@ -17,7 +17,7 @@ if (!target) {
   process.exit(1);
 }
 const viewer = path.join(__dirname, '../src/lib/viewer');
-const names = ['cwl', 'model', 'metro', 'render', 'browser'];
+const names = ['cwl', 'model', 'compare', 'metro', 'render', 'browser'];
 const compilerOptions = { target: ts.ScriptTarget.ES2015, module: ts.ModuleKind.CommonJS, removeComments: true };
 const entries = names.map(name => {
   const code = ts.transpileModule(fs.readFileSync(path.join(viewer, `${name}.ts`), 'utf8'), { compilerOptions }).outputText;

@@ -201,8 +201,8 @@ export function createMetro(kit: MetroKit) {
       const cut = cuts.sort((a, b) => widest(a) - widest(b))[0];
       return (cut ? [label.slice(0, cut), label.slice(cut)] : [label]).map(t => kit.clip(t.trim(), room, 12.5, true));
     };
-    /** Stations a run did not call at (yet); the tracks to and from them fade. */
-    const isOff = (id: string) => ['waiting', 'skipped', 'unknown'].includes(state.run?.[id]?.state ?? '');
+    /** Stations a run did not call at (yet), or that are gone; the tracks to and from them fade. */
+    const isOff = (id: string) => ['waiting', 'skipped', 'unknown', 'removed'].includes(state.run?.[id]?.state ?? '');
     const noteOf = (n: ViewerNode) => state.run ? state.run[n.id]?.note ?? '' : [n.scatter && 'per item', n.when && 'conditional'].filter(Boolean).join(' · ');
     const textOf = (n: ViewerNode) => {
       const text = wrap(n.label, state.vertical ? 170 : 128);
@@ -494,7 +494,7 @@ export function createMetro(kit: MetroKit) {
       const both = Boolean(input && !isFirst(n.id) && output && !isLast(n.id));
       const sides = [depot(input, 'input', isFirst(n.id), both), depot(output, 'output', isLast(n.id), both)].filter(Boolean) as { rail: string; card: string }[];
       const went = state.run?.[n.id]?.state;
-      const classes = ['station', n.kind, n.when ? 'maybe' : '', n.scatter ? 'many' : '', went ? `run ${went}` : ''].filter(Boolean).join(' ');
+      const classes = ['station', n.kind, n.when ? 'maybe' : '', n.scatter ? 'many' : '', went ? `run ${went}` : '', went === 'level' ? `level-${state.run![n.id].level ?? 0}` : ''].filter(Boolean).join(' ');
       const [mx, my] = xy([0, (low + high) / 2]);
       const cross = went === 'failed' ? `<path class="mark" d="M${fixed(mx - 3)} ${fixed(my - 3)}l6 6m0 -6l-6 6"/>` : '';
       const area = state.vertical

@@ -219,7 +219,7 @@ function isGroup(node: ViewerNode): boolean {
 }
 
 /** Lists the steps of each workflow in the order the data flows, not in the order they were written. */
-function inRunOrder(nodes: ViewerNode[], edges: ViewerEdge[]): ViewerNode[] {
+export function inRunOrder(nodes: ViewerNode[], edges: ViewerEdge[]): ViewerNode[] {
   const byId = new Map(nodes.map(n => [n.id, n]));
   const chain = (id: string) => {
     const ids = [id];

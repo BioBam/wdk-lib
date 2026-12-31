@@ -86,7 +86,20 @@ const run = { align: { state: 'done', note: '12m' }, count: { state: 'running' }
 const { body } = renderer.draw(model, { ...renderer.initialState(model), metro: true, run });
 ```
 
-The states are `done`, `failed`, `running`, `waiting`, `skipped` and `unknown`.
+The states of a run are `done`, `failed`, `running`, `waiting`, `skipped` and
+`unknown`. To color the steps by a number over many runs, such as their typical
+time, use `{ state: 'level', level: 0 }` up to level 4.
+
+`compareWorkflows(before, after)` puts two versions on one map:
+
+```js
+const { model, steps, settings } = compareWorkflows(openCwl(old), openCwl(text));
+steps.align;  // { change: 'changed', differences: [{ what: 'image', before: 'star:1', after: 'star:2' }] }
+const run = Object.fromEntries(Object.entries(steps).map(([id, step]) => [id, { state: step.change }]));
+```
+
+Each step is `added`, `removed`, `changed` or `same`. Default values are listed
+apart, in `settings`: they also differ between two runs of the same workflow.
 
 ## Reading a diagram
 

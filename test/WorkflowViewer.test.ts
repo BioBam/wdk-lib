@@ -8,7 +8,7 @@ import { CdHitWorkflow } from '../src/examples/CdHitWorkflow';
 import { RnaseqWorkflow } from '../src/examples/rnaseq';
 import { Input, Output, Tool, ToolConfig, Workflow, WorkflowGraph } from '../src/lib';
 import { Construct } from '../src/lib/ConstructCompat';
-import { openCwl } from '../src/lib/viewer/browser';
+import { compareWorkflows, openCwl } from '../src/lib/viewer/browser';
 import { loadElk } from '../src/lib/viewer/elk';
 import { createMetro } from '../src/lib/viewer/metro';
 import { buildViewerModel, readCwl, ViewerModel } from '../src/lib/viewer/model';
@@ -297,6 +297,14 @@ describe('Map of a run', () => {
     expect(body.match(/rail off/g)).toHaveLength(2);
   });
 
+  it('colors the steps by a level', () => {
+    const { body } = draw(buildViewerModel(chain()), { first: { state: 'level', level: 3, note: '2h 10m' }, second: { state: 'level' } });
+
+    expect(body).toMatch(/station tool run level level-3[^"]*" data-id="first"/);
+    expect(body).toMatch(/station tool run level level-0[^"]*" data-id="second"/);
+    expect(body).not.toContain('rail off');
+  });
+
   it('needs no layout engine, and says so for the cards', () => {
     const model = buildViewerModel(chain());
 
@@ -346,5 +354,104 @@ describe('Map of a run', () => {
     } finally {
       fs.rmSync(folder, { recursive: true });
     }
+  });
+});
+
+describe('Comparing two versions of a workflow', () => {
+  const tool = (image: string, more: any = {}) => ({
+    class: 'CommandLineTool',
+    baseCommand: 'run',
+    inputs: { a: 'File', n: { type: 'int?', default: 1 } },
+    outputs: { b: 'stdout' },
+    requirements: { DockerRequirement: { dockerPull: image }, ResourceRequirement: { coresMin: 4, ramMin: 8000 }, EnvVarRequirement: { envDef: { FOLDER: 'x' } } },
+    ...more,
+  });
+  const read = (steps: any, last: string, inputs: any = {}) => openCwl(yaml.dump({
+    cwlVersion: 'v1.2',
+    class: 'Workflow',
+    id: 'wf',
+    inputs: { reads: 'File', ...inputs },
+    outputs: { result: { type: 'File', outputSource: `${last}/b` } },
+    steps,
+  }, { noRefs: true }));
+  const step = (source: string, run: any = tool('t:1'), more: any = {}) => ({ run, in: { a: source }, out: ['b'], ...more });
+  const changes = (c: ReturnType<typeof compareWorkflows>) => Object.fromEntries(Object.entries(c.steps).map(([id, s]) => [id, s.change]));
+  const links = (model: ViewerModel) => model.edges.map(e => `${e.from.node} > ${e.to.node}`).sort();
+
+  it('finds none between a workflow and itself', () => {
+    const model = read({ one: step('reads'), two: step('one/b') }, 'two');
+    const result = compareWorkflows(model, model);
+
+    expect(changes(result)).toEqual({ one: 'same', two: 'same' });
+    expect(result.settings).toEqual([]);
+    expect(result.model).toEqual(model);
+  });
+
+  it('keeps removed steps on the map, with their links', () => {
+    const before = read({ one: step('reads'), trim: step('one/b'), two: step('trim/b') }, 'two');
+    const after = read({ one: step('reads'), two: step('one/b'), extra: step('two/b') }, 'extra');
+    const { model, steps } = compareWorkflows(before, after);
+
+    expect(Object.fromEntries(Object.entries(steps).map(([id, s]) => [id, s.change]))).toEqual({ one: 'same', trim: 'removed', two: 'changed', extra: 'added' });
+    expect(steps.two.differences).toEqual([{ what: 'source of a', before: 'trim/b', after: 'one/b' }]);
+    expect(links(model)).toEqual(['extra > output:result', 'input:reads > one', 'one > trim', 'one > two', 'trim > two', 'two > extra']);
+    expect(model.nodes.map(n => n.id)).toEqual(['input:reads', 'one', 'trim', 'two', 'extra', 'output:result']);
+  });
+
+  it('tells what is different in a step', () => {
+    const before = read({ one: step('reads') }, 'one');
+    const after = read({
+      one: step('reads', tool('t:2', {
+        baseCommand: 'run2',
+        requirements: { DockerRequirement: { dockerPull: 't:2' }, ResourceRequirement: { coresMin: 8, ramMin: 8000 }, EnvVarRequirement: { envDef: { FOLDER: 'y', MODE: 'fast' } } },
+      }), { when: '$(inputs.n > 0)' }),
+    }, 'one');
+    const { differences } = compareWorkflows(before, after, { ignoreEnv: ['FOLDER'] }).steps.one;
+
+    expect(differences).toEqual([
+      { what: 'image', before: 't:1', after: 't:2' },
+      { what: 'cores', before: '4', after: '8' },
+      { what: 'command', before: 'run', after: 'run2' },
+      { what: 'condition', before: undefined, after: '$(inputs.n > 0)' },
+      { what: 'variable MODE', before: undefined, after: 'fast' },
+    ]);
+  });
+
+  it('lists default values as settings, not as changes', () => {
+    const before = read({ one: step('reads') }, 'one', { evalue: { type: 'float', default: 0.001 } });
+    const after = read({ one: step('reads', tool('t:1', { inputs: { a: 'File', n: { type: 'int?', default: 5 } } })) }, 'one', { evalue: { type: 'float', default: 0.1 } });
+    const result = compareWorkflows(before, after);
+
+    expect(changes(result)).toEqual({ one: 'same' });
+    expect(result.settings).toEqual([
+      { step: undefined, name: 'evalue', before: '0.001', after: '0.1' },
+      { step: 'one', name: 'n', before: '1', after: '5' },
+    ]);
+  });
+
+  it('marks a sub-workflow when a step inside it changed', () => {
+    const inner = (image: string) => ({
+      class: 'Workflow',
+      inputs: { a: 'File' },
+      outputs: { b: { type: 'File', outputSource: 'y/b' } },
+      steps: { x: step('a'), y: step('x/b', tool(image)) },
+    });
+    const wrap = (image: string) => read({ sub: { run: inner(image), in: { a: 'reads' }, out: ['b'] }, after: step('sub/b') }, 'after');
+    const { steps } = compareWorkflows(wrap('t:1'), wrap('t:2'));
+
+    expect(Object.fromEntries(Object.entries(steps).map(([id, s]) => [id, s.change]))).toEqual({ 'sub': 'changed', 'sub/x': 'same', 'sub/y': 'changed', 'after': 'same' });
+    expect(steps.sub.differences).toEqual([]);
+  });
+
+  it('draws steps that swapped places without going round', () => {
+    const before = read({ one: step('reads'), old: step('one/b'), two: step('old/b') }, 'two');
+    const after = read({ two: step('reads'), one: step('two/b') }, 'one');
+    const { model } = compareWorkflows(before, after);
+    const kit = createRenderer(undefined, createMetro);
+    const run = Object.fromEntries(['one', 'old', 'two'].map(id => [id, { state: 'removed' as const }]));
+
+    expect(links(model)).toContain('one > old');
+    expect(links(model)).not.toContain('old > two');
+    expect(kit.draw(model, { ...kit.initialState(model), metro: true, run }).body).toContain('run removed');
   });
 });

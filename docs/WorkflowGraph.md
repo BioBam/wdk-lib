@@ -90,6 +90,10 @@ The states of a run are `done`, `failed`, `running`, `waiting`, `skipped` and
 `unknown`. To color the steps by a number over many runs, such as their typical
 time, use `{ state: 'level', level: 0 }` up to level 4.
 
+With `files: { 'input:reads': { count: 2, bytes: 6442450944 } }` next to `run`, the
+map also writes the number of files and their size below the inputs and outputs.
+Leave out `bytes` when it is not known.
+
 `compareWorkflows(before, after)` puts two versions on one map:
 
 ```js

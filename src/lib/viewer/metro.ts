@@ -188,6 +188,23 @@ export function createMetro(kit: MetroKit) {
       return card;
     };
     const depots = new Map(stations.map(n => [n.id, { input: stack(n, 'input'), output: stack(n, 'output') }]));
+    const sizeText = (bytes: number) => {
+      const [unit, size] = bytes >= 1024 ** 3 ? ['GB', 1024 ** 3] : bytes >= 1024 ** 2 ? ['MB', 1024 ** 2] : bytes >= 1024 ? ['KB', 1024] : ['B', 1];
+      const value = bytes / (size as number);
+      return `${value.toFixed(unit === 'GB' && value < 100 ? 1 : 0)} ${unit}`;
+    };
+    /** How many files a run had for a card, unless it is as many as the card says, and their size when all are known. */
+    const filesOf = (card: ViewerNode) => {
+      const known = (card.members ?? [card]).map(m => state.files?.[m.id]).filter(f => f !== undefined);
+      if (known.length === 0) {
+        return '';
+      }
+      const count = known.reduce((sum, f) => sum + f!.count, 0);
+      const bytes = known.every(f => f!.count === 0 || f!.bytes !== undefined) ? known.reduce((sum, f) => sum + (f!.bytes ?? 0), 0) : undefined;
+      return count === 0 ? 'none' : [count !== (card.members ?? [card]).length && `${count} ${count === 1 ? 'file' : 'files'}`, bytes !== undefined && sizeText(bytes)].filter(Boolean).join(' · ');
+    };
+    /** Room for the longer second line below the files. */
+    const extra = state.files ? 12 : 0;
     const isFirst = (id: string) => !track.some(h => h.to === id);
     const isLast = (id: string) => !track.some(h => h.from === id);
 
@@ -222,15 +239,15 @@ export function createMetro(kit: MetroKit) {
         const reach = Math.max(height / 2, both ? 34 : 14) + 8;
         item.before = reach + (input && isFirst(n.id) ? 44 : 0);
         item.after = reach + (output && isLast(n.id) ? 44 : 0);
-        return { ...item, up: half + (aside ? 142 : 16), down: half + 20 + width };
+        return { ...item, up: half + (aside ? 142 + extra : 16), down: half + 20 + width };
       }
-      const reach = Math.max(width / 2, both ? 82 : aside ? 44 : 12) + 8;
+      const reach = Math.max(width / 2, both ? 82 + 2 * extra : aside ? 44 + extra : 12) + 8;
       return {
         ...item,
-        before: Math.max(reach, input && isFirst(n.id) ? 100 : 0),
-        after: Math.max(reach, output && isLast(n.id) ? 100 : 0),
+        before: Math.max(reach, input && isFirst(n.id) ? 100 + extra : 0),
+        after: Math.max(reach, output && isLast(n.id) ? 100 + extra : 0),
         up: half + 16 + height,
-        down: half + (aside ? 72 : isFirst(n.id) || isLast(n.id) ? 34 : 14),
+        down: half + (aside ? 72 + extra : isFirst(n.id) || isLast(n.id) ? 34 + extra : 14),
       };
     };
 
@@ -473,21 +490,28 @@ export function createMetro(kit: MetroKit) {
         }
         const sign = kind === 'input' ? -1 : 1;
         const at: Point = end ? xy([sign * (state.vertical ? 44 : 60), (low + high) / 2])
-          : state.vertical ? [low - 40, other ? sign * 17 : 0] : [other ? sign * 38 : 0, high + 38];
+          : state.vertical ? [low - 40, other ? sign * 17 : 0] : [other ? sign * (38 + extra) : 0, high + 38];
         const span = end ? Math.max(24, high - low + 11) : 24;
         const [w, h] = state.vertical ? [span, 24] : [24, span];
         const tile = `<rect class="main" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="6" fill="url(#wdk-${kind})"/><g class="tile" transform="translate(-8 -8)">${kit.icon(kit.iconOf(card), 16)}</g>`;
         const label = kit.clip(card.label, state.vertical ? 88 : 80, 10.5);
-        const caption = !state.vertical ? `<text class="stop sub" y="${h / 2 + 12}" font-size="10.5" text-anchor="middle">${kit.escape(label)}</text>`
-          : end ? `<text class="stop sub" x="${w / 2 + 6}" y="4" font-size="10.5">${kit.escape(label)}</text>`
-            : `<text class="stop sub" x="-18" y="4" font-size="10.5" text-anchor="end">${kit.escape(label)}</text>`;
+        const had = filesOf(card);
+        const caption = [label, had].filter(Boolean).map((t, i) => {
+          const line = i * 12 - (had && state.vertical ? 6 : 0);
+          const place = !state.vertical ? `y="${h / 2 + 12 + line}" text-anchor="middle"` : end ? `x="${w / 2 + 6}" y="${4 + line}"` : `x="-18" y="${4 + line}" text-anchor="end"`;
+          return `<text class="stop ${i === 0 ? 'sub' : 'sub files'}" ${place} font-size="10.5">${kit.escape(t)}</text>`;
+        }).join('');
+        // The icon and its text take clicks as one, without a gap between them.
+        const reach = Math.max(kit.measure(label, 10.5), had ? kit.measure(had, 10.5) : 0);
+        const zone = !state.vertical ? `x="${fixed(-Math.max(reach, w) / 2 - 3)}" y="${-h / 2 - 3}" width="${fixed(Math.max(reach, w) + 6)}" height="${h + (had ? 34 : 22)}"`
+          : `x="${fixed(end ? -w / 2 - 3 : -21 - reach)}" y="${-h / 2 - 3}" width="${fixed(reach + (end ? w + 12 : 36))}" height="${h + 6}"`;
         const ids = (card.members ?? [card]).map(m => kind === 'input' ? [m.id, n.id] : [n.id, m.id]);
         const strokes = end && calls.get(n.id)!.length > 0
           ? calls.get(n.id)!.map(i => `<path class="line" data-line="${i}" style="stroke:${COLORS[i]}" d="M${xy([0, shift(i)]).join(' ')}L${xy([sign * (state.vertical ? 44 : 60), shift(i)]).join(' ')}"/>`).join('')
           : `<path class="line other" d="${state.vertical ? `M${low} ${at[1]}H${at[0]}` : `M0 ${high}${other ? `L${at[0]} ${high + 16}` : ''}V${at[1]}`}"/>`;
         return {
           rail: `<g class="edge rail${isOff(n.id) ? ' off' : ''}" data-links="${kit.escape(JSON.stringify(ids))}" transform="translate(${fixed(x)} ${fixed(y)})">${strokes}</g>`,
-          card: `${attributes(card, `depot ${kind}`, [x + at[0], y + at[1]])}<title>${kit.escape((card.members ?? [card]).map(m => m.label).join(', '))}</title>${tile}${caption}</g>`,
+          card: `${attributes(card, `depot ${kind}`, [x + at[0], y + at[1]])}<title>${kit.escape((card.members ?? [card]).map(m => [m.label, filesOf(m)].filter(Boolean).join(': ')).join('\n'))}</title><rect class="area" ${zone}/>${tile}${caption}</g>`,
         };
       };
       const { input, output } = depots.get(n.id)!;

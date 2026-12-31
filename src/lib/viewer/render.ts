@@ -15,6 +15,13 @@ export interface StepRun {
   note?: string;
 }
 
+/** The files a run had for one input or output of the workflow. */
+export interface RunFiles {
+  count: number;
+  /** All of them together; left out when it is not known. */
+  bytes?: number;
+}
+
 /** What the diagram currently shows. */
 export interface ViewState {
   /** Ids of the sub-workflows drawn open. */
@@ -31,6 +38,8 @@ export interface ViewState {
   shortcuts: boolean;
   /** What to show about each step on the metro map, by its id. */
   run?: { [id: string]: StepRun };
+  /** The files of a run to show below the inputs and outputs of the metro map, by their id. */
+  files?: { [id: string]: RunFiles };
 }
 
 /** What one connection of the diagram stands for. */

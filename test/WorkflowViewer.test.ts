@@ -305,6 +305,38 @@ describe('Map of a run', () => {
     expect(body).not.toContain('rail off');
   });
 
+  it('shows the files of the inputs and outputs', () => {
+    const tool = (inputs: any) => ({ class: 'CommandLineTool', inputs, outputs: { y: 'File' } });
+    const model = readCwl({
+      class: 'Workflow',
+      inputs: { reads: 'File[]', index: 'File', genes: 'File?' },
+      outputs: { counts: { type: 'File', outputSource: 'count/y' } },
+      steps: {
+        trim: { run: tool({ x: 'File[]' }), in: { x: 'reads' }, out: ['y'] },
+        count: { run: tool({ x: 'File', i: 'File', g: 'File?' }), in: { x: 'trim/y', i: 'index', g: 'genes' }, out: ['y'] },
+      },
+    });
+    const texts = (files: any, vertical = false) =>
+      [...metroOnly.draw(model, { ...metroOnly.initialState(model), metro: true, vertical, files }).body.matchAll(/sub files"[^>]*>([^<]*)</g)].map(m => m[1]);
+    const GB = 1024 ** 3;
+
+    expect(texts(undefined)).toEqual([]);
+    expect(texts({
+      'input:reads': { count: 26, bytes: 71 * GB },
+      'input:index': { count: 1, bytes: 1.5 * GB },
+      'input:genes': { count: 1, bytes: 0.5 * GB },
+      'output:counts': { count: 1, bytes: 38 * 1024 },
+    })).toEqual(['26 files · 71.0 GB', '2.0 GB', '38 KB']);
+    // One size is not known, so the sum of the two is not either.
+    expect(texts({ 'input:reads': { count: 26 }, 'input:index': { count: 1, bytes: 5 }, 'input:genes': { count: 1 } }, true)).toEqual(['26 files']);
+    expect(texts({ 'input:index': { count: 1, bytes: 5 }, 'input:genes': { count: 0 }, 'output:counts': { count: 0 } })).toEqual(['1 file · 5 B', 'none']);
+
+    const { body } = metroOnly.draw(model, { ...metroOnly.initialState(model), metro: true });
+    const icons = body.match(/class="node depot [^>]*>(<title>[^<]*<\/title>)?<rect class="area"/g) ?? [];
+    expect(icons).toHaveLength((body.match(/depot (input|output)/g) ?? []).length);
+    expect(icons.length).toBeGreaterThan(0);
+  });
+
   it('needs no layout engine, and says so for the cards', () => {
     const model = buildViewerModel(chain());
 
